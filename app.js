@@ -2,42 +2,6 @@
 //  WHIP — app.js  (shared utilities)
 // =============================================
 
-const STATES = [
-  "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut",
-  "Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
-  "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan",
-  "Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire",
-  "New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio",
-  "Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota",
-  "Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia",
-  "Wisconsin","Wyoming","District of Columbia"
-];
-
-const POLICY_AREAS = [
-// Counts are from original dataset. Can remove, not being used. 
-  { label: "Congress", count: 2111 },
-  { label: "International Affairs", count: 918 },
-  { label: "Commemorations", count: 627 },
-  { label: "Armed Forces & National Security", count: 582 },
-  { label: "Government Operations & Politics", count: 573 },
-  { label: "Economics & Public Finance", count: 556 },
-  { label: "Public Lands & Natural Resources", count: 423 },
-  { label: "Crime & Law Enforcement", count: 409 },
-  { label: "Health", count: 391 },
-  { label: "Finance & Financial Sector", count: 318 },
-  { label: "Taxation", count: 235 },
-  { label: "Transportation & Public Works", count: 230 },
-  { label: "Education", count: 205 },
-  { label: "Science, Technology & Communications", count: 199 },
-  { label: "Commerce", count: 198 },
-  { label: "Emergency Management", count: 166 },
-  { label: "Energy", count: 164 },
-  { label: "Environmental Protection", count: 149 },
-  { label: "Labor & Employment", count: 137 },
-  { label: "Foreign Trade & International Finance", count: 129 },
-  { label: "Immigration", count: 120 },
-];
-
 // =============================================
 //  API CALLS — hit our Express server,
 //  which proxies to Congress.gov with the key
@@ -46,97 +10,242 @@ const POLICY_AREAS = [
 const API_BASE = 'http://localhost:3000/api';
 
 async function fetchMembers(stateName) {
-  const res = await fetch(`${API_BASE}/members?state=${encodeURIComponent(stateName)}`);
-  if (!res.ok) throw new Error(`Failed to fetch members: ${res.status}`);
-  return res.json(); // { state, stateCode, members: [...] }
+  const response = await fetch(`${API_BASE}/members?state=${encodeURIComponent(stateName)}`);
+  if (!response.ok) throw new Error(`Failed to fetch members: ${response.status}`);
+  return response.json();
+}
+
+// Resolve a ZIP to the user's two senators and their House rep.
+async function fetchMembersByZip(zip) {
+  const response = await fetch(`${API_BASE}/members/by-zip?zip=${encodeURIComponent(zip)}`);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Failed to look up reps: ${response.status}`);
+  return data;
+}
+
+// ── Rep display helpers (shared by the dashboard) ──
+function partyLetter(party) {
+  if (!party) return 'I';
+  if (party.startsWith('Democ')) return 'D';
+  if (party.startsWith('Republ')) return 'R';
+  return 'I';
+}
+function partyClass(party) {
+  if (!party) return 'ind';
+  if (party.startsWith('Democ')) return 'dem';
+  if (party.startsWith('Republ')) return 'rep';
+  return 'ind';
+}
+// Congress.gov returns "Last, First"; flip to "First Last" for display.
+function flipName(name) {
+  if (!name) return '';
+  const commaIndex = name.indexOf(',');
+  if (commaIndex < 0) return name;
+  return `${name.slice(commaIndex + 1).trim()} ${name.slice(0, commaIndex).trim()}`;
+}
+function repInitials(name) {
+  const parts = flipName(name).split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
+}
+function repTitle(member, stateCode) {
+  const partyTag = partyLetter(member.party);
+  if (member.isSenator) return `U.S. Senator (${partyTag})`;
+  const seat = member.district == null ? `${stateCode} At-Large` : `${stateCode}-${member.district}`;
+  return `U.S. Representative, ${seat} (${partyTag})`;
+}
+// Swap a broken portrait <img> for the initials avatar.
+function repImgFallback(image, initials) {
+  const avatar = document.createElement('div');
+  avatar.className = 'rep-avatar';
+  avatar.textContent = initials;
+  image.replaceWith(avatar);
 }
 
 async function fetchBills(policyAreas = [], limit = 10) {
   const params = new URLSearchParams({ limit });
   if (policyAreas.length) params.set('policyAreas', policyAreas.join(','));
-  const res = await fetch(`${API_BASE}/bills?${params}`);
-  if (!res.ok) throw new Error(`Failed to fetch bills: ${res.status}`);
-  return res.json(); // array of bill objects
+  const response = await fetch(`${API_BASE}/bills?${params}`);
+  if (!response.ok) throw new Error(`Failed to fetch bills: ${response.status}`);
+  return response.json();
 }
 
 async function fetchFloorBills(policyAreas = []) {
   const params = new URLSearchParams();
   if (policyAreas.length) params.set('policyAreas', policyAreas.join(','));
-  const res = await fetch(`${API_BASE}/bills/floor?${params}`);
-  if (!res.ok) throw new Error(`Failed to fetch floor bills: ${res.status}`);
-  return res.json();
+  const response = await fetch(`${API_BASE}/bills/floor?${params}`);
+  if (!response.ok) throw new Error(`Failed to fetch floor bills: ${response.status}`);
+  return response.json();
 }
 
 async function fetchBillActions(type, number) {
-  const res = await fetch(`${API_BASE}/bill/${type}/${number}/actions`);
-  if (!res.ok) throw new Error(`Failed to fetch bill actions: ${res.status}`);
-  return res.json(); // { alert: { onCalendar, onFloor }, actions: [...] }
+  const response = await fetch(`${API_BASE}/bill/${type}/${number}/actions`);
+  if (!response.ok) throw new Error(`Failed to fetch bill actions: ${response.status}`);
+  return response.json();
 }
 
-// ── Local storage helpers ──
-function saveProfile(data) {
-  localStorage.setItem('whip_profile', JSON.stringify(data));
+// ── Profile storage ──
+// The server's data/profile.json is the source of truth; localStorage is a
+// cache so pages can paint before the server responds.
+const PROFILE_KEY = 'whip_profile';
+
+async function saveProfile(profile) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  try {
+    await fetch(`${API_BASE}/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profile),
+    });
+  } catch (err) {
+    console.warn('Could not persist profile to server:', err.message);
+  }
 }
+
+// Synchronous read from the local cache, for first paint.
 function loadProfile() {
   try {
-    return JSON.parse(localStorage.getItem('whip_profile')) || {};
+    return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {};
   } catch { return {}; }
 }
 
-// ── Toast ──
-function showToast(msg, duration = 2800) {
-  let t = document.getElementById('toast');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'toast';
-    t.className = 'toast';
-    document.body.appendChild(t);
+// Authoritative read from the server, falling back to the local cache.
+async function fetchProfile() {
+  try {
+    const response = await fetch(`${API_BASE}/profile`);
+    if (response.ok) {
+      const profile = await response.json();
+      if (profile && Object.keys(profile).length) {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        return profile;
+      }
+    }
+  } catch { /* fall through to cache */ }
+  return loadProfile();
+}
+
+// ── Policy-area extraction ──
+// Maps the user's free-text description onto policy areas with a for/against stance.
+async function extractInterests(text) {
+  const response = await fetch(`${API_BASE}/extract`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Extraction failed: ${response.status}`);
   }
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), duration);
+  const data = await response.json();
+  return data.interests || [];
 }
 
-// ── Populate state selects ──
-function populateStateSelect(selectId) {
-  const sel = document.getElementById(selectId);
-  if (!sel) return;
-  STATES.forEach(s => {
-    const o = document.createElement('option');
-    o.value = s;
-    o.textContent = s;
-    sel.appendChild(o);
+// ── Bill classification ──
+// Returns the bill's single policy area and sub-issue, for sub-issue filtering.
+async function classifyBill(text) {
+  const response = await fetch(`${API_BASE}/classify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Classification failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+// ── Bill summarization ──
+// Returns { policyArea, position, relevant, summary } for the given stance.
+async function summarizeBill(text, policyArea, position = 'for') {
+  const response = await fetch(`${API_BASE}/summarize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, policyArea, position }),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Summarization failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+// Clear the profile from both the local cache and the server store.
+async function resetProfile() {
+  localStorage.removeItem(PROFILE_KEY);
+  try {
+    await fetch(`${API_BASE}/profile`, { method: 'DELETE' });
+  } catch (err) {
+    console.warn('Could not delete server profile:', err.message);
+  }
+}
+
+// Click the "Whip" logo five times to reset the profile and re-onboard. A normal
+// single click still navigates, after a short delay to watch for more clicks.
+function wireLogoEasterEgg() {
+  const logo = document.querySelector('.nav-logo');
+  if (!logo) return;
+  let clickCount = 0;
+  let navTimer = null;
+  logo.addEventListener('click', (event) => {
+    event.preventDefault();
+    clickCount += 1;
+    clearTimeout(navTimer);
+    if (clickCount >= 5) {
+      clickCount = 0;
+      resetProfile().then(() => {
+        showToast('🧪 Profile reset — back to onboarding');
+        setTimeout(() => { window.location.href = 'index.html'; }, 800);
+      });
+      return;
+    }
+    navTimer = setTimeout(() => {
+      const href = logo.getAttribute('href');
+      clickCount = 0;
+      if (href) window.location.href = href;
+    }, 400);
   });
 }
 
-// ── Build policy chip grid ──
-function buildPolicyGrid(containerId, selectedAreas = []) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  POLICY_AREAS.forEach(({ label }) => {
-    const isSelected = selectedAreas.includes(label);
-    const chip = document.createElement('div');
-    chip.className = 'policy-chip' + (isSelected ? ' selected' : '');
-    chip.dataset.value = label;
-    chip.innerHTML = `
-      <span class="chip-check"></span>
-      <span>${label}</span>
-    `;
-    chip.addEventListener('click', () => {
-      chip.classList.toggle('selected');
-    });
-    container.appendChild(chip);
-  });
+wireLogoEasterEgg();
+
+// ── Toast ──
+function showToast(message, duration = 2800) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), duration);
 }
 
-// ── Get selected policies from grid ──
-function getSelectedPolicies(containerId) {
-  const chips = document.querySelectorAll(`#${containerId} .policy-chip.selected`);
-  return Array.from(chips).map(c => c.dataset.value);
+// ── Render extracted interests as chips (shared by onboarding + profile view) ──
+function stanceLabel(position) {
+  if (position === 'for') return 'Supports';
+  if (position === 'against') return 'Opposes';
+  return '';
 }
 
-// ── Get selected policies from grid ──
-function getSelectedPolicies(containerId) {
-  const checks = document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`);
-  return Array.from(checks).map(c => c.value);
+// With { removable: true }, each card gets an × button wired to the global
+// removeInterest(index), so the profile editor can drop a detected issue.
+function interestsHtml(interests = [], { removable = false } = {}) {
+  if (!interests.length) {
+    return `<p class="text-muted">No policy areas extracted yet.</p>`;
+  }
+  return `<div class="interest-list">` + interests.map((interest, index) => `
+    <div class="interest-card">
+      <div class="interest-head">
+        <span class="interest-area">${interest.policyArea}</span>
+        <span class="interest-head-right">
+          ${interest.position ? `<span class="stance stance-${interest.position}">${stanceLabel(interest.position)}</span>` : ''}
+          ${removable ? `<button type="button" class="interest-remove" title="Remove this issue" onclick="removeInterest(${index})">×</button>` : ''}
+        </span>
+      </div>
+      ${interest.subissue ? `<div class="interest-sub">${interest.subissue}</div>` : ''}
+      ${interest.rationale ? `<div class="interest-why">${interest.rationale}</div>` : ''}
+    </div>
+  `).join('') + `</div>`;
 }

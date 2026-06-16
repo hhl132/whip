@@ -393,6 +393,16 @@ textarea { resize: vertical; min-height: 120px; }
   font-weight: 700;
 }
 
+.rep-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: var(--gray-300);
+  flex-shrink: 0;
+}
+
 .rep-info h3 {
   font-family: var(--font-serif);
   font-size: 1rem;
@@ -412,7 +422,7 @@ textarea { resize: vertical; min-height: 120px; }
 }
 .rep-contacts a {
   font-size: 0.8rem;
-  color: var(--coral);
+  color: var(--gray-500);
   text-decoration: none;
   font-weight: 500;
   display: flex;
@@ -424,13 +434,10 @@ textarea { resize: vertical; min-height: 120px; }
 /* ── BILL LIST ── */
 .bill-item {
   padding: 1rem 1.1rem;
-  border-left: 3px solid var(--gray-300);
   margin-bottom: 0.75rem;
   background: var(--gray-100);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  transition: border-color var(--transition);
+  border-radius: var(--radius-sm);
 }
-.bill-item:hover { border-left-color: var(--navy); }
 
 .bill-item .bill-id {
   font-size: 0.75rem;

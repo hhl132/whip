@@ -8,6 +8,7 @@ import express from 'express';
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs/promises';
 import { fileURLToPath } from 'url';
 
 dotenv.config();
@@ -18,7 +19,15 @@ const CONGRESS_API_KEY = process.env.CONGRESS_API_KEY;
 const CONGRESS_BASE = 'https://api.congress.gov/v3';
 const CURRENT_CONGRESS = 119;
 
+// The Python policy-area extractor service (see extractor_service/server.py).
+const EXTRACTOR_URL = process.env.EXTRACTOR_URL || 'http://127.0.0.1:8000';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// On-disk profile store. Single-user demo — one JSON file, no database.
+const PROFILE_PATH = path.join(__dirname, 'data', 'profile.json');
+
+app.use(express.json());
 app.use(express.static(__dirname));
 
 // ── State name → 2-letter code map ──
@@ -37,6 +46,65 @@ const STATE_CODES = {
   "Vermont": "VT", "Virginia": "VA", "Washington": "WA", "West Virginia": "WV",
   "Wisconsin": "WI", "Wyoming": "WY", "District of Columbia": "DC"
 };
+
+// Reverse: 2-letter code → state name (for the by-ZIP lookup).
+const CODE_TO_STATE = Object.fromEntries(
+  Object.entries(STATE_CODES).map(([name, code]) => [code, name])
+);
+
+// =============================================
+//  BUNDLED REFERENCE DATA (reference/ folder)
+//  Loaded once at startup, fully local:
+//   - zip_district.csv   ZIP → state + House district
+//   - member_photos.csv  ICPSR → voteview photo path
+//  Static artifacts — see reference/README.md for column formats + provenance.
+// =============================================
+
+const REFERENCE_DIR = path.join(__dirname, 'reference');
+const VOTEVIEW_PHOTO_BASE =
+  'https://raw.githubusercontent.com/voteview/member_photos/master/';
+
+let zipCrosswalk = {};   // { '94704': { state: 'CA', district: 12 } }
+let photoByIcpsr = {};   // { '021545': 'images/wiki/021545.jpg' }
+
+// Minimal CSV reader for our own well-formed, comma-only reference files.
+async function readCsv(file) {
+  const raw = await fs.readFile(file, 'utf8');
+  const lines = raw.trim().split(/\r?\n/);  // tolerate CRLF
+  const columns = lines[0].split(',').map(column => column.trim());
+  return lines.slice(1).map(line => {
+    const cells = line.split(',');
+    return Object.fromEntries(columns.map((column, index) => [column, (cells[index] ?? '').trim()]));
+  });
+}
+
+async function loadReferenceData() {
+  try {
+    const rows = await readCsv(path.join(REFERENCE_DIR, 'zip_district.csv'));
+    for (const row of rows) {
+      zipCrosswalk[row.zip] = { state: row.state, district: parseInt(row.district, 10) };
+    }
+    console.log(`  ✓ Loaded ${Object.keys(zipCrosswalk).length} ZIP→district rows`);
+  } catch (err) {
+    console.warn('  ⚠️  Could not load zip_district.csv:', err.message);
+  }
+  try {
+    const rows = await readCsv(path.join(REFERENCE_DIR, 'member_photos.csv'));
+    for (const row of rows) photoByIcpsr[row.icpsr] = row.image;
+    console.log(`  ✓ Loaded ${Object.keys(photoByIcpsr).length} voteview photos`);
+  } catch (err) {
+    console.warn('  ⚠️  Could not load member_photos.csv:', err.message);
+  }
+}
+
+// Prefer the Congress.gov portrait, fall back to the voteview photo (by ICPSR).
+function resolvePhoto(congressImageUrl, icpsr) {
+  if (congressImageUrl) return congressImageUrl;
+  if (icpsr == null) return null;
+  const key = String(icpsr).padStart(6, '0');
+  const photoPath = photoByIcpsr[key];
+  return photoPath ? VOTEVIEW_PHOTO_BASE + photoPath : null;
+}
 
 const POLICY_AREA_MAP = {
   "Congress": "Congress",
@@ -75,26 +143,27 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // refresh once a day
 async function loadLegislatorCache() {
   try {
     console.log('  Fetching unitedstates legislator data...');
-    const res = await fetch(
+    const response = await fetch(
       'https://unitedstates.github.io/congress-legislators/legislators-current.json'
     );
-    if (!res.ok) throw new Error(`unitedstates fetch failed: ${res.status}`);
-    const legislators = await res.json();
+    if (!response.ok) throw new Error(`unitedstates fetch failed: ${response.status}`);
+    const legislators = await response.json();
 
     // Build a lookup map keyed by bioguideId
     const cache = {};
-    for (const leg of legislators) {
-      const bioguideId = leg.id?.bioguide;
+    for (const legislator of legislators) {
+      const bioguideId = legislator.id?.bioguide;
       if (!bioguideId) continue;
 
       // Current term is the last one in the terms array
-      const currentTerm = leg.terms?.[leg.terms.length - 1] || {};
+      const currentTerm = legislator.terms?.[legislator.terms.length - 1] || {};
 
       cache[bioguideId] = {
         phone:       currentTerm.phone       || null,
         contactForm: currentTerm.contact_form || currentTerm.url || null,
         website:     currentTerm.url          || null,
         office:      currentTerm.office       || null,
+        icpsr:       legislator.id?.icpsr     || null,  // bridges to voteview photos
       };
     }
 
@@ -117,15 +186,52 @@ async function ensureCache() {
 async function congressFetch(path) {
   const separator = path.includes('?') ? '&' : '?';
   const url = `${CONGRESS_BASE}${path}${separator}api_key=${CONGRESS_API_KEY}&format=json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Congress.gov error: ${res.status} ${res.statusText}`);
-  return res.json();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Congress.gov error: ${response.status} ${response.statusText}`);
+  return response.json();
+}
+
+// Shape one Congress.gov member record into what the frontend needs.
+// Chamber comes from the LAST term, not the first — members who moved from the
+// House to the Senate (e.g. Schiff, Padilla) list the House first, so terms[0]
+// would misclassify them.
+function shapeMember(member) {
+  const extra = legislatorCache[member.bioguideId] || {};
+  const terms = member.terms?.item || [];
+  const chamber = terms.length ? terms[terms.length - 1].chamber : '';
+  // Senators (and at-large House reps) have no district number.
+  const district = member.district == null ? null : member.district;
+  return {
+    name:        member.name,
+    state:       member.state,
+    party:       member.partyName,
+    chamber,
+    isSenator:   chamber === 'Senate',
+    district,
+    bioguideId:  member.bioguideId,
+    icpsr:       extra.icpsr || null,
+    // Congress.gov portrait preferred; voteview (by ICPSR) as fallback.
+    photo:       resolvePhoto(member.depiction?.imageUrl || null, extra.icpsr),
+    imageUrl:    member.depiction?.imageUrl || null,
+    phone:       extra.phone       || null,
+    contactForm: extra.contactForm || null,
+    website:     extra.website     || null,
+    office:      extra.office      || null,
+  };
+}
+
+// Fetch all current members for a state via the path endpoint. The query-param
+// form (/member?stateCode=) is NOT filtered by the API and returns nationwide
+// results, so we must use /member/{stateCode}.
+async function fetchStateMembers(stateCode) {
+  await ensureCache();
+  const data = await congressFetch(`/member/${stateCode}?currentMember=true&limit=250`);
+  return (data.members || []).map(shapeMember);
 }
 
 // ─────────────────────────────────────────────
-//  ROUTE 1: GET /api/members?state=California
-//  Returns senators + house members for a state,
-//  enriched with phone + contact form from unitedstates
+//  ROUTE 1a: GET /api/members?state=California
+//  All current members for a state (senators + house).
 // ─────────────────────────────────────────────
 app.get('/api/members', async (req, res) => {
   try {
@@ -135,33 +241,47 @@ app.get('/api/members', async (req, res) => {
     const stateCode = STATE_CODES[state];
     if (!stateCode) return res.status(400).json({ error: `Unknown state: ${state}` });
 
-    await ensureCache();
-
-    const data = await congressFetch(
-      `/member?stateCode=${stateCode}&currentMember=true&limit=50`
-    );
-
-    const members = (data.members || []).map(m => {
-      const extra = legislatorCache[m.bioguideId] || {};
-      return {
-        name:        m.name,
-        state:       m.state,
-        party:       m.partyName,
-        chamber:     m.terms?.item?.[0]?.chamber || '',
-        district:    m.district || null,
-        bioguideId:  m.bioguideId,
-        imageUrl:    m.depiction?.imageUrl || null,
-        // From unitedstates:
-        phone:       extra.phone       || null,
-        contactForm: extra.contactForm || null,
-        website:     extra.website     || null,
-        office:      extra.office      || null,
-      };
-    });
-
+    const members = await fetchStateMembers(stateCode);
     res.json({ state, stateCode, members });
   } catch (err) {
     console.error('/api/members error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 1b: GET /api/members/by-zip?zip=94704
+//  The user's two senators (by state) + their one House rep (by district),
+//  resolved through the bundled ZIP→district crosswalk.
+// ─────────────────────────────────────────────
+app.get('/api/members/by-zip', async (req, res) => {
+  try {
+    const zip = String(req.query.zip || '').trim().slice(0, 5);
+    if (!/^\d{5}$/.test(zip)) {
+      return res.status(400).json({ error: 'Enter a valid 5-digit ZIP code.' });
+    }
+
+    const location = zipCrosswalk[zip];
+    if (!location) {
+      return res.status(404).json({
+        error: `We couldn't match ZIP ${zip} to a congressional district. Try a nearby residential ZIP.`,
+      });
+    }
+
+    const stateName = CODE_TO_STATE[location.state] || location.state;
+    const all = await fetchStateMembers(location.state);
+
+    const senators = all.filter(member => member.isSenator);
+    const house = all.filter(member => member.chamber === 'House of Representatives');
+    // At-large states: crosswalk district is 0 and the member has no number.
+    const houseRep = location.district === 0
+      ? (house.find(member => member.district == null) || house[0] || null)
+      : (house.find(member => member.district === location.district) || null);
+
+    const members = [...senators, ...(houseRep ? [houseRep] : [])];
+    res.json({ zip, state: location.state, stateName, district: location.district, senators, houseRep, members });
+  } catch (err) {
+    console.error('/api/members/by-zip error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });
@@ -210,12 +330,12 @@ app.get('/api/bills', async (req, res) => {
       return res.json(shapeBills(data.bills));
     }
 
-    const areas = policyAreas.split(',').map(a => a.trim());
+    const areas = policyAreas.split(',').map(area => area.trim());
     const fetches = areas.map(area => {
       const congressArea = POLICY_AREA_MAP[area] || area;
       return congressFetch(
         `/bill/${CURRENT_CONGRESS}?sort=updateDate&limit=${limit}&policyArea=${encodeURIComponent(congressArea)}`
-      ).then(d => d.bills || []).catch(() => []);
+      ).then(data => data.bills || []).catch(() => []);
     });
 
     const results = await Promise.all(fetches);
@@ -223,12 +343,12 @@ app.get('/api/bills', async (req, res) => {
 
     const seen = new Set();
     const deduped = merged
-      .filter(b => {
-        if (seen.has(b.number)) return false;
-        seen.add(b.number);
+      .filter(bill => {
+        if (seen.has(bill.number)) return false;
+        seen.add(bill.number);
         return true;
       })
-      .sort((a, b) => new Date(b.updateDate) - new Date(a.updateDate))
+      .sort((billA, billB) => new Date(billB.updateDate) - new Date(billA.updateDate))
       .slice(0, parseInt(limit));
 
     res.json(shapeBills(deduped));
@@ -248,14 +368,14 @@ app.get('/api/bill/:type/:number/actions', async (req, res) => {
       `/bill/${CURRENT_CONGRESS}/${type}/${number}/actions?limit=20`
     );
 
-    const actions = (data.actions || []).map(a => ({
-      date:    a.actionDate,
-      text:    a.text,
-      type:    a.type,
-      chamber: a.sourceSystem?.name,
+    const actions = (data.actions || []).map(action => ({
+      date:    action.actionDate,
+      text:    action.text,
+      type:    action.type,
+      chamber: action.sourceSystem?.name,
     }));
 
-    const stages = actions.map(a => a.type);
+    const stages = actions.map(action => action.type);
     const alert = {
       onCalendar: stages.includes('Calendars'),
       onFloor:    stages.includes('Floor'),
@@ -276,16 +396,16 @@ app.get('/api/bill/:type/:number/actions', async (req, res) => {
 app.get('/api/bills/floor', async (req, res) => {
   try {
     const { policyAreas, limit = 20 } = req.query;
-    const areas = policyAreas ? policyAreas.split(',').map(a => a.trim()) : [];
+    const areas = policyAreas ? policyAreas.split(',').map(area => area.trim()) : [];
 
     const fetches = areas.length
       ? areas.map(area => {
           const congressArea = POLICY_AREA_MAP[area] || area;
           return congressFetch(
             `/bill/${CURRENT_CONGRESS}?sort=updateDate&limit=50&policyArea=${encodeURIComponent(congressArea)}`
-          ).then(d => d.bills || []).catch(() => []);
+          ).then(data => data.bills || []).catch(() => []);
         })
-      : [congressFetch(`/bill/${CURRENT_CONGRESS}?sort=updateDate&limit=50`).then(d => d.bills || [])];
+      : [congressFetch(`/bill/${CURRENT_CONGRESS}?sort=updateDate&limit=50`).then(data => data.bills || [])];
 
     const results = await Promise.all(fetches);
     const bills = results.flat().slice(0, 15);
@@ -296,7 +416,7 @@ app.get('/api/bills/floor', async (req, res) => {
           const actData = await congressFetch(
             `/bill/${CURRENT_CONGRESS}/${bill.type?.toLowerCase()}/${bill.number}/actions?limit=10`
           );
-          const actionTypes = (actData.actions || []).map(a => a.type);
+          const actionTypes = (actData.actions || []).map(action => action.type);
           return {
             ...bill,
             onFloor:    actionTypes.includes('Floor'),
@@ -308,32 +428,152 @@ app.get('/api/bills/floor', async (req, res) => {
       })
     );
 
-    res.json(shapeBills(withActions.filter(b => b.onFloor || b.onCalendar)));
+    res.json(shapeBills(withActions.filter(bill => bill.onFloor || bill.onCalendar)));
   } catch (err) {
     console.error('/api/bills/floor error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });
 
+// ─────────────────────────────────────────────
+//  ROUTE 6: POST /api/extract  { text }
+//  Proxies to the Python extractor service, which maps the user's free-text
+//  description onto congressional policy areas (+ for/against stance).
+// ─────────────────────────────────────────────
+app.post('/api/extract', async (req, res) => {
+  try {
+    const text = (req.body?.text || '').trim();
+    if (!text) return res.json({ interests: [] });
+
+    const response = await fetch(`${EXTRACTOR_URL}/extract`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (!response.ok) throw new Error(`extractor service error: ${response.status}`);
+    res.json(await response.json());
+  } catch (err) {
+    console.error('/api/extract error:', err.message);
+    res.status(502).json({
+      error: 'Could not reach the extractor service. Is it running on port 8000?',
+      detail: err.message,
+    });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 6a2: POST /api/classify  { text }
+//  Proxies to the Python service, which maps a bill onto a single policy area
+//  AND sub-issue — so the dashboard can filter bills at the sub-issue level.
+// ─────────────────────────────────────────────
+app.post('/api/classify', async (req, res) => {
+  try {
+    const text = (req.body?.text || '').trim();
+    if (!text) return res.status(400).json({ error: 'text is required' });
+
+    const response = await fetch(`${EXTRACTOR_URL}/classify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (!response.ok) throw new Error(`classifier service error: ${response.status}`);
+    res.json(await response.json());
+  } catch (err) {
+    console.error('/api/classify error:', err.message);
+    res.status(502).json({
+      error: 'Could not reach the classifier service. Is it running on port 8000?',
+      detail: err.message,
+    });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 6b: POST /api/summarize  { text, policyArea, position }
+//  Proxies to the Python service, which summarizes the bill in plain language
+//  framed through the policy area and the citizen's for/against stance.
+// ─────────────────────────────────────────────
+app.post('/api/summarize', async (req, res) => {
+  try {
+    const { text, policyArea, position } = req.body || {};
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ error: 'text is required' });
+    }
+
+    const response = await fetch(`${EXTRACTOR_URL}/summarize`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, policyArea: policyArea || '', position: position || 'for' }),
+    });
+    if (!response.ok) throw new Error(`summarizer service error: ${response.status}`);
+    res.json(await response.json());
+  } catch (err) {
+    console.error('/api/summarize error:', err.message);
+    res.status(502).json({
+      error: 'Could not reach the summarizer service. Is it running on port 8000?',
+      detail: err.message,
+    });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 7: GET/POST/DELETE /api/profile
+//  Persist the user's profile to a JSON file on disk (demo store).
+// ─────────────────────────────────────────────
+app.get('/api/profile', async (req, res) => {
+  try {
+    const raw = await fs.readFile(PROFILE_PATH, 'utf8');
+    res.json(JSON.parse(raw));
+  } catch (err) {
+    if (err.code === 'ENOENT') return res.json({}); // no profile saved yet
+    console.error('/api/profile read error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/profile', async (req, res) => {
+  try {
+    const profile = req.body || {};
+    await fs.mkdir(path.dirname(PROFILE_PATH), { recursive: true });
+    await fs.writeFile(PROFILE_PATH, JSON.stringify(profile, null, 2));
+    res.json({ ok: true, profile });
+  } catch (err) {
+    console.error('/api/profile write error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Wipe the saved profile (backs the dashboard's "reset" easter egg, so a fresh
+// description can be onboarded to test a different policy-area extraction).
+app.delete('/api/profile', async (req, res) => {
+  try {
+    await fs.unlink(PROFILE_PATH);
+    res.json({ ok: true });
+  } catch (err) {
+    if (err.code === 'ENOENT') return res.json({ ok: true }); // already gone
+    console.error('/api/profile delete error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ── Shape bill objects for the frontend ──
 function shapeBills(bills) {
-  return (bills || []).map(b => ({
-    id:               `${b.type?.toUpperCase()}.${b.number}`,
-    type:             b.type,
-    number:           b.number,
-    title:            b.title,
-    policyArea:       b.policyArea?.name || '',
-    updateDate:       b.updateDate,
-    latestAction:     b.latestAction?.text || '',
-    latestActionDate: b.latestAction?.actionDate || '',
-    url:              b.url,
-    onFloor:          b.onFloor    || false,
-    onCalendar:       b.onCalendar || false,
+  return (bills || []).map(bill => ({
+    id:               `${bill.type?.toUpperCase()}.${bill.number}`,
+    type:             bill.type,
+    number:           bill.number,
+    title:            bill.title,
+    policyArea:       bill.policyArea?.name || '',
+    updateDate:       bill.updateDate,
+    latestAction:     bill.latestAction?.text || '',
+    latestActionDate: bill.latestAction?.actionDate || '',
+    url:              bill.url,
+    onFloor:          bill.onFloor    || false,
+    onCalendar:       bill.onCalendar || false,
   }));
 }
 
-// ── Start: load cache then listen ──
-loadLegislatorCache().then(() => {
+// ── Start: load reference data + legislator cache, then listen ──
+Promise.all([loadReferenceData(), loadLegislatorCache()]).then(() => {
   app.listen(PORT, () => {
     console.log(`
   ┌─────────────────────────────────────┐

@@ -1,7 +1,8 @@
 # Dependencies
 node_modules/
+.venv/
 
-# Environment variables — NEVER commit this
+# Environment variables — NEVER commit this; each teammate adds their own
 .env
 
 # Mac junk
@@ -10,3 +11,11 @@ node_modules/
 # Logs
 *.log
 npm-debug.log*
+
+# Saved profile (demo user data) — root-level /data only, so the vendored
+# taxonomy under extractor_service/data/ stays committed.
+/data/
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,2274 @@
+{
+  "Congress": [
+    {
+      "name": "Congressional ethics and conduct",
+      "description": "Bills setting rules on lawmaker behavior, conflicts of interest, gifts, financial disclosure, stock trading bans, and disciplinary processes for members."
+    },
+    {
+      "name": "Member pay and benefits",
+      "description": "Bills addressing congressional salaries, pay raises or freezes, pensions, retirement, and other compensation for members of Congress."
+    },
+    {
+      "name": "Term limits and member tenure",
+      "description": "Bills proposing limits on the number of terms a member of Congress may serve or related restrictions on tenure."
+    },
+    {
+      "name": "Congressional powers and oversight",
+      "description": "Bills strengthening or clarifying Congress's authority to investigate, subpoena, conduct oversight of the executive branch, and enforce its prerogatives."
+    },
+    {
+      "name": "War powers and authorization of force",
+      "description": "Bills concerning Congress's role in declaring war, authorizing or ending military action, and reasserting legislative control over the use of force."
+    },
+    {
+      "name": "Budget and appropriations process",
+      "description": "Bills reforming how Congress drafts, passes, and enforces budgets, appropriations, debt limits, and spending procedures, including shutdown prevention."
+    },
+    {
+      "name": "Legislative procedure and rules",
+      "description": "Bills changing the rules of the House or Senate, the filibuster, voting procedures, committee structure, or how legislation moves through Congress."
+    },
+    {
+      "name": "Congressional staff and support agencies",
+      "description": "Bills addressing congressional staff pay and working conditions and the operations of support bodies like the GAO, CBO, CRS, and Library of Congress."
+    },
+    {
+      "name": "Capitol operations and security",
+      "description": "Bills governing the Capitol complex, the Capitol Police, building access, and the physical functioning and safety of the legislative branch."
+    },
+    {
+      "name": "Congressional districts and apportionment",
+      "description": "Bills concerning the size of the House, reapportionment of seats, district boundaries, and representation in Congress."
+    },
+    {
+      "name": "Lobbying and outside influence",
+      "description": "Bills regulating lobbyists who interact with Congress, registration and disclosure requirements, and the revolving door between Congress and outside interests."
+    },
+    {
+      "name": "Transparency and public access",
+      "description": "Bills requiring public disclosure of congressional records, votes, schedules, and legislative information to improve openness to citizens."
+    },
+    {
+      "name": "Commemorations and recognitions",
+      "description": "Bills awarding congressional honors such as Gold Medals, designating observances, and formally recognizing individuals or events through Congress."
+    },
+    {
+      "name": "Continuity and emergency operations",
+      "description": "Bills ensuring Congress can continue functioning during emergencies, including succession, remote operations, and filling vacancies."
+    },
+    {
+      "name": "Constitutional amendments proposed by Congress",
+      "description": "Bills proposing amendments to the Constitution or addressing the process by which Congress initiates such amendments."
+    }
+  ],
+  "International Affairs": [
+    {
+      "name": "Foreign aid and humanitarian assistance",
+      "description": "Bills providing development aid, disaster relief, food assistance, or refugee support to other countries and managing how that aid is delivered."
+    },
+    {
+      "name": "Diplomacy and the State Department",
+      "description": "Bills shaping U.S. diplomatic operations, embassies, foreign service personnel, and the conduct of negotiations and treaties with other nations."
+    },
+    {
+      "name": "Economic sanctions and embargoes",
+      "description": "Bills imposing, lifting, or modifying financial penalties, asset freezes, and trade restrictions against foreign governments, entities, or individuals."
+    },
+    {
+      "name": "Human rights abroad",
+      "description": "Bills addressing political repression, genocide, religious persecution, trafficking, or atrocities in foreign countries and pressing other governments to improve conditions."
+    },
+    {
+      "name": "International organizations and alliances",
+      "description": "Bills concerning U.S. participation in bodies like the United Nations, NATO, and the World Bank, including funding, membership, and reform."
+    },
+    {
+      "name": "Democracy and governance promotion",
+      "description": "Bills supporting free elections, anti-corruption efforts, civil society, and the rule of law in other countries."
+    },
+    {
+      "name": "Arms control and nonproliferation",
+      "description": "Bills limiting or monitoring nuclear, chemical, biological, and conventional weapons abroad and regulating arms transfers to foreign states."
+    },
+    {
+      "name": "Country and region-specific policy",
+      "description": "Bills setting U.S. policy toward a particular nation or region, such as relations with China, Russia, Iran, or the Middle East."
+    },
+    {
+      "name": "Global health programs",
+      "description": "Bills funding and directing international efforts to fight diseases, improve maternal health, and respond to pandemics in other countries."
+    },
+    {
+      "name": "Public diplomacy and international broadcasting",
+      "description": "Bills supporting cultural exchanges, educational programs, and U.S.-funded media that communicate with foreign audiences."
+    },
+    {
+      "name": "International conflict and peacekeeping",
+      "description": "Bills responding to wars, civil conflicts, and crises abroad through mediation, peacekeeping support, or stabilization efforts."
+    },
+    {
+      "name": "Foreign investment and overseas economic policy",
+      "description": "Bills governing U.S. development finance, investment in foreign markets, and economic engagement that is not domestic trade regulation."
+    },
+    {
+      "name": "Americans and U.S. interests abroad",
+      "description": "Bills protecting U.S. citizens overseas, securing the release of hostages and detainees, and safeguarding diplomatic facilities and personnel."
+    },
+    {
+      "name": "Climate and environmental diplomacy",
+      "description": "Bills addressing international agreements and cooperation on climate change, conservation, and cross-border environmental issues."
+    },
+    {
+      "name": "Global migration and refugees",
+      "description": "Bills addressing international displacement, refugee resettlement coordination with other nations, and responses to migration crises abroad."
+    }
+  ],
+  "Commemorations": [
+    {
+      "name": "National days and observances",
+      "description": "Bills designating a specific day, week, or month to recognize a cause, group, event, or profession (e.g. National Cancer Survivors Day or Hispanic Heritage Month)."
+    },
+    {
+      "name": "Honoring military service and veterans",
+      "description": "Resolutions and bills recognizing the sacrifices and achievements of service members, veterans, or particular military units, battles, or anniversaries."
+    },
+    {
+      "name": "Commemorating historical events and anniversaries",
+      "description": "Measures marking the anniversary of a significant historical event, founding, treaty, or milestone in the nation's history."
+    },
+    {
+      "name": "Tributes to individuals",
+      "description": "Resolutions honoring the life, career, or legacy of a specific person, including memorials following someone's death."
+    },
+    {
+      "name": "Recognizing groups and communities",
+      "description": "Bills celebrating the contributions of an ethnic, religious, cultural, or demographic community to the country."
+    },
+    {
+      "name": "Sports and athletic achievement",
+      "description": "Resolutions congratulating championship teams, athletes, or recognizing milestones in sports."
+    },
+    {
+      "name": "Honoring professions and public servants",
+      "description": "Measures recognizing the work of occupations such as teachers, nurses, first responders, farmers, or other public-service roles."
+    },
+    {
+      "name": "Awareness campaigns for health and social causes",
+      "description": "Resolutions raising public awareness about a disease, condition, safety issue, or social problem, often tied to a designated awareness period."
+    },
+    {
+      "name": "Cultural, artistic, and scientific contributions",
+      "description": "Bills recognizing achievements in arts, music, literature, science, technology, or other fields of human accomplishment."
+    },
+    {
+      "name": "Civic and patriotic recognition",
+      "description": "Resolutions honoring national symbols, founding principles, holidays, or expressions of patriotism and civic values."
+    },
+    {
+      "name": "Congratulating institutions and organizations",
+      "description": "Measures marking the anniversaries, milestones, or accomplishments of schools, businesses, nonprofits, or other institutions."
+    },
+    {
+      "name": "Commemorating tragedies and victims",
+      "description": "Resolutions honoring the memory of victims of disasters, attacks, accidents, or acts of violence and expressing condolences."
+    }
+  ],
+  "Government Operations and Politics": [
+    {
+      "name": "Campaign finance",
+      "description": "Bills regulating political donations, spending, super PACs, dark money, and disclosure of who funds elections and ads."
+    },
+    {
+      "name": "Election administration and voting",
+      "description": "Bills addressing how elections are run, voter registration, ballot access, mail-in voting, polling places, and election security."
+    },
+    {
+      "name": "Redistricting and apportionment",
+      "description": "Bills governing how congressional and legislative district lines are drawn, the census, and the allocation of House seats."
+    },
+    {
+      "name": "Government ethics and corruption",
+      "description": "Bills setting conflict-of-interest rules, financial disclosure, anti-bribery measures, and restrictions on officials profiting from office."
+    },
+    {
+      "name": "Lobbying and revolving door",
+      "description": "Bills regulating lobbyists, disclosure of lobbying activity, and limits on officials moving between government and private industry."
+    },
+    {
+      "name": "Federal workforce and civil service",
+      "description": "Bills on hiring, pay, benefits, job protections, unions, and management of federal government employees."
+    },
+    {
+      "name": "Government transparency and open records",
+      "description": "Bills expanding public access to records, Freedom of Information Act requirements, and disclosure of government data and proceedings."
+    },
+    {
+      "name": "Federal agency structure and reorganization",
+      "description": "Bills creating, abolishing, merging, or restructuring federal departments, agencies, offices, and commissions."
+    },
+    {
+      "name": "Government spending oversight and waste",
+      "description": "Bills strengthening audits, inspectors general, fraud prevention, and accountability for how agencies use taxpayer money."
+    },
+    {
+      "name": "Federal contracting and procurement",
+      "description": "Bills setting rules for how the government buys goods and services, awards contracts, and oversees vendors."
+    },
+    {
+      "name": "Government property and real estate",
+      "description": "Bills on the management, sale, acquisition, and maintenance of federal buildings, land, and physical assets."
+    },
+    {
+      "name": "Postal service",
+      "description": "Bills addressing the operations, finances, services, and reform of the U.S. Postal Service."
+    },
+    {
+      "name": "Census and federal statistics",
+      "description": "Bills governing how the government collects, counts, and reports population and statistical data."
+    },
+    {
+      "name": "Presidential powers and transitions",
+      "description": "Bills affecting the authority, succession, transition, and accountability of the President and executive branch leadership."
+    },
+    {
+      "name": "Congressional operations and rules",
+      "description": "Bills governing how Congress functions, its procedures, member conduct, staffing, and internal administration."
+    },
+    {
+      "name": "District of Columbia and territories governance",
+      "description": "Bills on self-government, representation, and federal administration of D.C. and U.S. territories."
+    },
+    {
+      "name": "Public access to government services",
+      "description": "Bills improving customer service, digital access, and the responsiveness of government to citizens."
+    },
+    {
+      "name": "National symbols and observances",
+      "description": "Bills designating holidays, commemorative days, medals, monuments, and official national symbols."
+    },
+    {
+      "name": "Intergovernmental relations and federalism",
+      "description": "Bills shaping the relationship between the federal government and state, local, and tribal governments, including grants and mandates."
+    },
+    {
+      "name": "Political parties and primaries",
+      "description": "Bills regulating party nominating processes, primary elections, and the role of parties in the political system."
+    }
+  ],
+  "Economics and Public Finance": [
+    {
+      "name": "Federal budget process",
+      "description": "Bills that set up or change how Congress drafts, passes, and enforces the annual budget, including budget resolutions, spending caps, and reconciliation rules."
+    },
+    {
+      "name": "National debt and borrowing",
+      "description": "Bills addressing the debt ceiling, federal borrowing authority, and limits on how much the government can owe."
+    },
+    {
+      "name": "Deficit reduction and balanced budget",
+      "description": "Bills aimed at cutting the deficit, requiring balanced budgets, or imposing pay-as-you-go and spending-restraint rules."
+    },
+    {
+      "name": "Government shutdowns and funding gaps",
+      "description": "Bills that prevent or manage lapses in federal funding, including continuing resolutions and measures to keep agencies running during shutdowns."
+    },
+    {
+      "name": "Federal spending oversight and waste",
+      "description": "Bills targeting improper payments, duplicative programs, unspent funds, and rescissions to curb wasteful government spending."
+    },
+    {
+      "name": "Government accounting and financial reporting",
+      "description": "Bills setting standards for how federal agencies track, audit, and report their finances, including transparency of federal accounts."
+    },
+    {
+      "name": "Monetary policy and the Federal Reserve",
+      "description": "Bills affecting the Federal Reserve's structure, interest-rate decisions, money supply, and audits of central bank operations."
+    },
+    {
+      "name": "Currency and coins",
+      "description": "Bills governing the production, design, and circulation of U.S. paper money and coins, including commemorative coin programs."
+    },
+    {
+      "name": "Economic growth and recovery",
+      "description": "Bills promoting overall economic expansion, recovery from recessions, job creation, and broad stimulus or relief measures."
+    },
+    {
+      "name": "Inflation and cost of living",
+      "description": "Bills aimed at controlling inflation, stabilizing prices, and addressing the rising cost of goods and services for households."
+    },
+    {
+      "name": "Economic statistics and data",
+      "description": "Bills concerning how the government measures and reports the economy, such as GDP, unemployment, and the consumer price index."
+    },
+    {
+      "name": "Federal financial management reform",
+      "description": "Bills reorganizing how the Treasury and agencies manage cash, payments, and the overall machinery of public finance."
+    },
+    {
+      "name": "Sovereign and foreign debt",
+      "description": "Bills dealing with debt owed by or to foreign governments, international financial obligations, and global economic crises."
+    },
+    {
+      "name": "Economic inequality and distribution",
+      "description": "Bills addressing the distribution of wealth and income across the population through broad economic policy rather than specific taxes or benefits."
+    }
+  ],
+  "Armed Forces and National Security": [
+    {
+      "name": "Military pay and benefits",
+      "description": "Bills setting service member pay raises, allowances, bonuses, retirement pay, and family support programs."
+    },
+    {
+      "name": "Veterans' transition and reintegration",
+      "description": "Bills helping members leave active duty, including separation processes, job training, and civilian transition support (distinct from VA health care policy)."
+    },
+    {
+      "name": "Military health care and TRICARE",
+      "description": "Bills addressing health coverage, medical treatment, and mental health services for active-duty members, reservists, and their families."
+    },
+    {
+      "name": "Weapons systems and procurement",
+      "description": "Bills authorizing or restricting purchase and development of aircraft, ships, vehicles, missiles, and other major defense equipment."
+    },
+    {
+      "name": "Military readiness and training",
+      "description": "Bills affecting force structure, troop levels, unit readiness, exercises, and operational preparedness."
+    },
+    {
+      "name": "Military bases and infrastructure",
+      "description": "Bills on construction, closure, realignment, housing, and environmental cleanup at domestic and overseas installations."
+    },
+    {
+      "name": "Nuclear weapons and missile defense",
+      "description": "Bills governing the nuclear arsenal, strategic deterrence, arms control compliance, and missile defense systems."
+    },
+    {
+      "name": "Overseas deployments and use of military force",
+      "description": "Bills authorizing, limiting, or ending the deployment of U.S. forces in specific conflicts or regions."
+    },
+    {
+      "name": "Military personnel conduct and justice",
+      "description": "Bills addressing the military justice system, sexual assault response, discrimination, and standards of conduct in the ranks."
+    },
+    {
+      "name": "Service member families and dependents",
+      "description": "Bills supporting spouses and children of troops, including child care, education, relocation, and survivor benefits."
+    },
+    {
+      "name": "National Guard and Reserves",
+      "description": "Bills on the roles, activation, benefits, and equipping of reserve components and the National Guard."
+    },
+    {
+      "name": "Cybersecurity and information warfare",
+      "description": "Bills addressing military cyber operations, defense of networks, and countering foreign information and influence threats."
+    },
+    {
+      "name": "Intelligence and counterterrorism",
+      "description": "Bills on intelligence agencies, surveillance for national security, covert operations, and counterterrorism efforts."
+    },
+    {
+      "name": "Defense industrial base and supply chain",
+      "description": "Bills strengthening domestic manufacturing, critical materials, and contractor oversight for defense production."
+    },
+    {
+      "name": "Recruitment and enlistment",
+      "description": "Bills affecting how the armed forces attract, recruit, and accept new members, including eligibility standards and incentives."
+    },
+    {
+      "name": "Military space and emerging technology",
+      "description": "Bills on the Space Force, satellites, hypersonics, artificial intelligence, and other advanced defense capabilities."
+    },
+    {
+      "name": "Prisoners of war and missing personnel",
+      "description": "Bills concerning POW/MIA accounting, recovery efforts, and treatment of captured U.S. personnel."
+    },
+    {
+      "name": "Arms exports and security assistance",
+      "description": "Bills governing weapons sales to allies, foreign military financing, and defense cooperation agreements."
+    },
+    {
+      "name": "Homeland defense and emergency response",
+      "description": "Bills on protecting U.S. territory, military support to civil authorities, and national emergency preparedness."
+    },
+    {
+      "name": "Honoring service members and military heritage",
+      "description": "Bills recognizing valor, awarding medals, and preserving the legacy and history of the armed forces."
+    }
+  ],
+  "Public Lands and Natural Resources": [
+    {
+      "name": "National parks and monuments",
+      "description": "Bills that establish, expand, or manage national parks, monuments, historic sites, and other units of the National Park System."
+    },
+    {
+      "name": "Wilderness and land protection",
+      "description": "Bills designating wilderness areas, conservation areas, or scenic and recreational areas, or otherwise withdrawing public land from development."
+    },
+    {
+      "name": "Public land sales and transfers",
+      "description": "Bills that sell, exchange, transfer, or convey federal land to states, tribes, local governments, or private parties, or adjust land ownership boundaries."
+    },
+    {
+      "name": "Grazing and ranching on public land",
+      "description": "Bills regulating livestock grazing permits, fees, and rangeland use on federal lands."
+    },
+    {
+      "name": "Mining and mineral rights",
+      "description": "Bills governing hardrock mining, mineral leasing, claims, and royalties on federal lands (excluding offshore and energy fuel extraction)."
+    },
+    {
+      "name": "Logging and forest management",
+      "description": "Bills addressing timber harvesting, forest health, wildfire prevention through thinning, and management of national forests."
+    },
+    {
+      "name": "Wildfire response",
+      "description": "Bills focused on fighting, preventing, and recovering from wildfires on public lands, including firefighting resources and post-fire restoration."
+    },
+    {
+      "name": "Fish and wildlife conservation",
+      "description": "Bills protecting wildlife habitat, managing wildlife refuges, regulating hunting and fishing on public land, and conserving fisheries."
+    },
+    {
+      "name": "Endangered species",
+      "description": "Bills listing, delisting, or protecting threatened and endangered species and their critical habitat."
+    },
+    {
+      "name": "Water resources and rights",
+      "description": "Bills addressing water supply, dams, reservoirs, irrigation, watershed management, and allocation of water rights tied to public lands."
+    },
+    {
+      "name": "Outdoor recreation and trails",
+      "description": "Bills promoting public access for recreation, establishing trails and rivers systems, and managing camping, off-road, and other recreational uses."
+    },
+    {
+      "name": "Native American land and resources",
+      "description": "Bills concerning tribal land trusts, reservation boundaries, and tribal rights to natural resources on or near public lands."
+    },
+    {
+      "name": "Coastal and ocean resources",
+      "description": "Bills managing coastlines, marine sanctuaries, coral reefs, ocean ecosystems, and offshore natural resources."
+    },
+    {
+      "name": "Land conservation funding",
+      "description": "Bills creating or funding programs like the Land and Water Conservation Fund and grants for acquiring and preserving open space."
+    },
+    {
+      "name": "Historic and cultural preservation",
+      "description": "Bills protecting archaeological sites, cultural landmarks, and historic structures on public lands and through heritage area designations."
+    },
+    {
+      "name": "Geological and natural hazard monitoring",
+      "description": "Bills supporting mapping, surveying, and monitoring of geology, earthquakes, volcanoes, and other natural features and hazards."
+    },
+    {
+      "name": "Federal land agency management",
+      "description": "Bills setting overall policy, planning, and operations for agencies like the Bureau of Land Management, Forest Service, and Park Service across multiple-use lands."
+    }
+  ],
+  "Crime and Law Enforcement": [
+    {
+      "name": "Gun crimes and firearm trafficking",
+      "description": "Bills addressing illegal possession, use, or trafficking of firearms, gun-related penalties, and straw purchasing enforcement."
+    },
+    {
+      "name": "Drug offenses and trafficking",
+      "description": "Bills criminalizing the manufacture, sale, distribution, or possession of illegal drugs and setting penalties for drug crimes."
+    },
+    {
+      "name": "Violent crime and homicide",
+      "description": "Bills targeting murder, assault, robbery, gang violence, and other violent offenses and their penalties."
+    },
+    {
+      "name": "Sexual assault and domestic violence",
+      "description": "Bills addressing rape, sexual abuse, domestic violence, stalking, and protections for victims of these crimes."
+    },
+    {
+      "name": "Child exploitation and human trafficking",
+      "description": "Bills combating child sexual abuse material, sex trafficking, forced labor, and exploitation of minors."
+    },
+    {
+      "name": "Cybercrime and identity theft",
+      "description": "Bills addressing computer fraud, hacking, online scams, identity theft, and digital financial crimes."
+    },
+    {
+      "name": "Financial crime and fraud",
+      "description": "Bills targeting money laundering, fraud, embezzlement, racketeering, and white-collar criminal schemes."
+    },
+    {
+      "name": "Police funding and standards",
+      "description": "Bills providing resources, training, equipment, and operational standards for federal, state, and local law enforcement agencies."
+    },
+    {
+      "name": "Police accountability and misconduct",
+      "description": "Bills addressing use of force, officer discipline, body cameras, and oversight of police conduct."
+    },
+    {
+      "name": "Prisons and incarceration conditions",
+      "description": "Bills governing the operation of prisons and jails, treatment of inmates, and facility standards."
+    },
+    {
+      "name": "Sentencing and criminal penalties",
+      "description": "Bills setting or reforming sentencing guidelines, mandatory minimums, and the severity of criminal punishments."
+    },
+    {
+      "name": "Rehabilitation and reentry",
+      "description": "Bills supporting prisoner reentry programs, recidivism reduction, expungement, and reintegration of former offenders."
+    },
+    {
+      "name": "Juvenile justice",
+      "description": "Bills addressing how minors are charged, detained, and treated within the justice system and delinquency prevention."
+    },
+    {
+      "name": "Victims' rights and compensation",
+      "description": "Bills establishing rights, protections, restitution, and compensation programs for crime victims."
+    },
+    {
+      "name": "Court operations and criminal procedure",
+      "description": "Bills governing federal criminal courts, prosecution, bail, evidence rules, and defendants' procedural rights."
+    },
+    {
+      "name": "Forensics and criminal investigations",
+      "description": "Bills addressing DNA testing, crime labs, evidence backlogs, and investigative tools and databases."
+    },
+    {
+      "name": "Domestic terrorism and hate crimes",
+      "description": "Bills targeting domestic terrorism, extremist violence, and crimes motivated by bias or hatred."
+    },
+    {
+      "name": "Crime data and reporting",
+      "description": "Bills requiring the collection, analysis, and publication of crime statistics and law enforcement data."
+    },
+    {
+      "name": "Organized crime and gangs",
+      "description": "Bills targeting criminal enterprises, gangs, and coordinated criminal organizations."
+    },
+    {
+      "name": "Crime prevention and community safety",
+      "description": "Bills funding community-based violence intervention, neighborhood safety initiatives, and proactive prevention programs."
+    }
+  ],
+  "Health": [
+    {
+      "name": "Health insurance coverage",
+      "description": "Bills that expand, restrict, or regulate private health insurance, the Affordable Care Act marketplaces, coverage mandates, premiums, and access to insurance plans."
+    },
+    {
+      "name": "Medicare",
+      "description": "Bills that change eligibility, benefits, payment rates, or administration of the Medicare program for seniors and people with disabilities."
+    },
+    {
+      "name": "Medicaid and CHIP",
+      "description": "Bills that adjust eligibility, funding, benefits, or rules for Medicaid and the Children's Health Insurance Program serving low-income people."
+    },
+    {
+      "name": "Prescription drug pricing and access",
+      "description": "Bills addressing drug costs, price negotiation, generics and biosimilars, drug shortages, and patient access to medications."
+    },
+    {
+      "name": "Drug and medical product safety",
+      "description": "Bills regulating FDA approval, safety, labeling, and oversight of drugs, medical devices, vaccines, and food products."
+    },
+    {
+      "name": "Mental health and substance abuse",
+      "description": "Bills addressing mental health services, addiction treatment, the opioid crisis, suicide prevention, and behavioral health programs."
+    },
+    {
+      "name": "Disease prevention and public health",
+      "description": "Bills funding disease screening, vaccination, chronic disease prevention, and broad public health infrastructure and education."
+    },
+    {
+      "name": "Infectious disease and pandemic response",
+      "description": "Bills addressing outbreak preparedness, emergency response, quarantine, and control of communicable diseases like COVID-19 and HIV."
+    },
+    {
+      "name": "Medical research",
+      "description": "Bills supporting biomedical research, NIH programs, clinical trials, and research into specific diseases and conditions."
+    },
+    {
+      "name": "Reproductive and maternal health",
+      "description": "Bills addressing abortion, contraception, family planning, fertility, pregnancy care, and maternal and infant health."
+    },
+    {
+      "name": "Health care workforce",
+      "description": "Bills affecting training, supply, licensing, and distribution of doctors, nurses, and other health professionals."
+    },
+    {
+      "name": "Rural and underserved health access",
+      "description": "Bills expanding health care availability in rural areas, community health centers, and medically underserved communities."
+    },
+    {
+      "name": "Telehealth and health technology",
+      "description": "Bills governing telemedicine, electronic health records, health data interoperability, and digital health tools."
+    },
+    {
+      "name": "Long-term care and aging services",
+      "description": "Bills addressing nursing homes, home and community-based care, hospice, and services for elderly and disabled people needing ongoing care."
+    },
+    {
+      "name": "Children's and adolescent health",
+      "description": "Bills focused on pediatric health services, childhood immunization, school health, and child development programs."
+    },
+    {
+      "name": "Cancer and chronic disease programs",
+      "description": "Bills targeting specific conditions such as cancer, diabetes, heart disease, Alzheimer's, and rare diseases through dedicated treatment or care initiatives."
+    },
+    {
+      "name": "Health care costs and hospital regulation",
+      "description": "Bills addressing billing practices, price transparency, hospital operations, surprise billing, and overall health system spending."
+    },
+    {
+      "name": "Emergency medical services and trauma care",
+      "description": "Bills supporting ambulance services, emergency rooms, trauma systems, and disaster medical response capacity."
+    },
+    {
+      "name": "Environmental and occupational health",
+      "description": "Bills addressing health effects of environmental hazards, toxic exposures, lead, air quality, and workplace health risks."
+    },
+    {
+      "name": "Health disparities and minority health",
+      "description": "Bills aimed at reducing health inequities across racial, ethnic, and socioeconomic groups and improving care for specific populations."
+    }
+  ],
+  "Finance and Financial Sector": [
+    {
+      "name": "Banking regulation and oversight",
+      "description": "Bills setting rules for banks, capital requirements, chartering, regulatory agency authority, and supervision of depository institutions."
+    },
+    {
+      "name": "Consumer financial protection",
+      "description": "Bills protecting consumers in financial transactions, including disclosure rules, predatory lending limits, overdraft fees, and the Consumer Financial Protection Bureau's authority."
+    },
+    {
+      "name": "Credit reporting and credit scores",
+      "description": "Bills governing credit bureaus, accuracy and dispute of credit reports, credit scoring practices, and consumer access to credit information."
+    },
+    {
+      "name": "Securities and stock markets",
+      "description": "Bills regulating stock and bond markets, securities issuers, exchanges, brokers, the SEC, and corporate disclosure to investors."
+    },
+    {
+      "name": "Investor protection and fraud enforcement",
+      "description": "Bills targeting securities fraud, Ponzi schemes, insider trading, and remedies or penalties for defrauded investors."
+    },
+    {
+      "name": "Insurance",
+      "description": "Bills regulating the insurance industry, including underwriting, solvency standards, and federal involvement in insurance markets like flood or terrorism risk insurance."
+    },
+    {
+      "name": "Mortgages and housing finance",
+      "description": "Bills addressing home loans, mortgage servicing, foreclosure, and government-backed entities like Fannie Mae, Freddie Mac, and the FHA."
+    },
+    {
+      "name": "Consumer lending and debt collection",
+      "description": "Bills covering personal loans, payday lending, debt collection practices, and limits on interest rates and fees for borrowers."
+    },
+    {
+      "name": "Credit cards and payment systems",
+      "description": "Bills regulating credit and debit cards, interchange fees, electronic payments, money transmitters, and emerging payment networks."
+    },
+    {
+      "name": "Cryptocurrency and digital assets",
+      "description": "Bills establishing rules for cryptocurrencies, stablecoins, digital asset exchanges, and central bank digital currencies."
+    },
+    {
+      "name": "Financial system stability and crisis response",
+      "description": "Bills addressing systemic risk, too-big-to-fail institutions, bank bailouts, stress testing, and prevention of financial crises."
+    },
+    {
+      "name": "Anti-money laundering and financial crime",
+      "description": "Bills targeting money laundering, terrorist financing, beneficial ownership disclosure, and bank reporting of suspicious transactions."
+    },
+    {
+      "name": "Federal Reserve and monetary policy",
+      "description": "Bills affecting the structure, governance, transparency, and powers of the Federal Reserve and the conduct of monetary policy."
+    },
+    {
+      "name": "Access to banking and financial inclusion",
+      "description": "Bills expanding access to bank accounts and credit for underserved communities, including community development financial institutions and the unbanked."
+    },
+    {
+      "name": "Small business and commercial lending",
+      "description": "Bills supporting credit and capital access for small businesses and entrepreneurs through loans, lending programs, and capital formation rules."
+    },
+    {
+      "name": "Investment advisers and asset management",
+      "description": "Bills regulating financial advisers, broker-dealer conduct, fiduciary duties, mutual funds, hedge funds, and private equity."
+    },
+    {
+      "name": "Bankruptcy and insolvency",
+      "description": "Bills governing personal and corporate bankruptcy proceedings, debt restructuring, and treatment of creditors and debtors."
+    },
+    {
+      "name": "Coins, currency, and the mint",
+      "description": "Bills concerning the production and design of physical currency and coins, commemorative coins, and bullion."
+    }
+  ],
+  "Transportation and Public Works": [
+    {
+      "name": "Highways and roads",
+      "description": "Bills funding, building, or maintaining the interstate system, state highways, bridges, and road repair programs."
+    },
+    {
+      "name": "Bridge and infrastructure safety",
+      "description": "Bills addressing structural inspections, repair mandates, and safety standards for bridges, tunnels, and aging public works."
+    },
+    {
+      "name": "Public transit and buses",
+      "description": "Bills supporting urban and rural mass transit systems, bus services, subways, and commuter rail operations."
+    },
+    {
+      "name": "Passenger and freight rail",
+      "description": "Bills affecting Amtrak, intercity passenger rail, high-speed rail, and freight railroad operations and safety."
+    },
+    {
+      "name": "Aviation and airports",
+      "description": "Bills governing commercial aviation, air traffic control, airport construction, and airline passenger rules."
+    },
+    {
+      "name": "Drone and unmanned aircraft rules",
+      "description": "Bills regulating the use, registration, and airspace integration of drones and unmanned aircraft systems."
+    },
+    {
+      "name": "Maritime and ports",
+      "description": "Bills addressing seaports, harbors, shipping, the merchant marine, and waterway commerce."
+    },
+    {
+      "name": "Inland waterways and dams",
+      "description": "Bills funding locks, dams, levees, dredging, and navigation projects on rivers and canals."
+    },
+    {
+      "name": "Vehicle safety standards",
+      "description": "Bills setting safety, crashworthiness, and recall requirements for cars, trucks, and other motor vehicles."
+    },
+    {
+      "name": "Trucking and commercial vehicles",
+      "description": "Bills regulating commercial trucking, driver hours, weight limits, and motor carrier operations."
+    },
+    {
+      "name": "Self-driving vehicles",
+      "description": "Bills establishing rules, testing frameworks, and standards for autonomous and connected vehicles."
+    },
+    {
+      "name": "Electric vehicles and charging",
+      "description": "Bills promoting electric vehicle adoption, charging station networks, and alternative-fuel infrastructure."
+    },
+    {
+      "name": "Pipelines",
+      "description": "Bills governing the construction, safety, and permitting of oil, gas, and other pipelines."
+    },
+    {
+      "name": "Transportation funding and the Highway Trust Fund",
+      "description": "Bills addressing fuel taxes, infrastructure financing, tolls, and the solvency of transportation funding sources."
+    },
+    {
+      "name": "Drinking water and wastewater systems",
+      "description": "Bills funding and regulating public water supply, sewer systems, and water infrastructure projects."
+    },
+    {
+      "name": "Public buildings and federal facilities",
+      "description": "Bills concerning the construction, management, and maintenance of government buildings and public works property."
+    },
+    {
+      "name": "Pedestrian and bicycle infrastructure",
+      "description": "Bills supporting sidewalks, bike lanes, trails, and safety measures for non-motorized travelers."
+    },
+    {
+      "name": "Hazardous materials transport",
+      "description": "Bills regulating the safe shipment of hazardous and dangerous materials across transportation modes."
+    },
+    {
+      "name": "Disaster-related infrastructure repair",
+      "description": "Bills funding the rebuilding and resilience of roads, bridges, and public works damaged by natural disasters."
+    }
+  ],
+  "Taxation": [
+    {
+      "name": "Individual income tax rates",
+      "description": "Bills that set, raise, lower, or restructure personal income tax brackets, marginal rates, or the standard deduction for individuals and households."
+    },
+    {
+      "name": "Family and child tax credits",
+      "description": "Bills creating or expanding tax breaks for families, such as the child tax credit, child care credits, dependent exemptions, and adoption credits."
+    },
+    {
+      "name": "Earned income and low-income tax relief",
+      "description": "Bills addressing the earned income tax credit and other refundable credits aimed at working and low-income taxpayers."
+    },
+    {
+      "name": "Corporate and business taxes",
+      "description": "Bills changing corporate income tax rates, deductions, depreciation rules, and tax treatment of businesses and pass-through entities."
+    },
+    {
+      "name": "Small business tax incentives",
+      "description": "Bills providing targeted tax deductions, credits, or simplified filing rules specifically for small businesses, startups, and entrepreneurs."
+    },
+    {
+      "name": "Capital gains and investment taxes",
+      "description": "Bills on taxation of capital gains, dividends, carried interest, and other investment income."
+    },
+    {
+      "name": "Estate and gift taxes",
+      "description": "Bills affecting the estate tax, gift tax, and inheritance-related tax rules, including exemption thresholds and rates."
+    },
+    {
+      "name": "Payroll and Social Security taxes",
+      "description": "Bills changing payroll tax rates, wage bases, or self-employment taxes that fund Social Security and Medicare."
+    },
+    {
+      "name": "Retirement and savings tax breaks",
+      "description": "Bills on tax-advantaged retirement accounts, IRAs, 401(k)s, and education or health savings accounts."
+    },
+    {
+      "name": "Energy and environmental tax incentives",
+      "description": "Bills offering tax credits or deductions for renewable energy, energy efficiency, electric vehicles, or fossil fuel production."
+    },
+    {
+      "name": "Charitable giving and nonprofit taxation",
+      "description": "Bills addressing deductions for charitable donations and the tax-exempt status and rules governing nonprofit organizations."
+    },
+    {
+      "name": "Excise and consumption taxes",
+      "description": "Bills imposing or modifying excise taxes on goods such as fuel, alcohol, tobacco, firearms, or specific products and services."
+    },
+    {
+      "name": "Tariffs and import duties",
+      "description": "Bills setting customs duties, tariff rates, and tax treatment of imported and exported goods."
+    },
+    {
+      "name": "IRS administration and taxpayer rights",
+      "description": "Bills governing how the IRS operates, enforces collections, audits taxpayers, processes refunds, and protects taxpayer rights."
+    },
+    {
+      "name": "Tax enforcement and evasion",
+      "description": "Bills targeting tax fraud, offshore tax avoidance, reporting requirements, and closing loopholes used to evade taxes."
+    },
+    {
+      "name": "Housing and real estate tax provisions",
+      "description": "Bills providing tax incentives related to homeownership, mortgage interest deductions, property, and real estate development."
+    },
+    {
+      "name": "Health care tax provisions",
+      "description": "Bills on tax credits, deductions, or penalties tied to health insurance, medical expenses, and health coverage."
+    },
+    {
+      "name": "State and local tax interactions",
+      "description": "Bills affecting the deductibility of state and local taxes or federal-state tax coordination, including the SALT deduction cap."
+    },
+    {
+      "name": "Disaster and emergency tax relief",
+      "description": "Bills providing temporary tax breaks, deadline extensions, or special deductions for victims of natural disasters and emergencies."
+    }
+  ],
+  "Education": [
+    {
+      "name": "Early childhood education",
+      "description": "Bills addressing preschool, pre-kindergarten, Head Start, child care quality, and learning programs for children before they enter kindergarten."
+    },
+    {
+      "name": "K-12 school funding",
+      "description": "Bills concerning federal funding formulas, grants, and financial support for public elementary and secondary schools."
+    },
+    {
+      "name": "School choice and charter schools",
+      "description": "Bills addressing charter schools, voucher programs, education savings accounts, magnet schools, and parental options outside traditional public schools."
+    },
+    {
+      "name": "Curriculum and academic standards",
+      "description": "Bills setting or restricting what schools teach, including standards, testing, accountability, civics, and subject-specific instruction requirements."
+    },
+    {
+      "name": "Special education and students with disabilities",
+      "description": "Bills addressing services, accommodations, and federal support for students with disabilities, including IDEA programs and individualized education plans."
+    },
+    {
+      "name": "Teacher quality and workforce",
+      "description": "Bills concerning teacher recruitment, training, certification, pay, professional development, and retention."
+    },
+    {
+      "name": "School safety and discipline",
+      "description": "Bills addressing campus security, bullying, school violence prevention, disciplinary policies, and emergency preparedness in schools."
+    },
+    {
+      "name": "College affordability and student aid",
+      "description": "Bills concerning Pell Grants, scholarships, tuition costs, and federal financial aid programs for higher education."
+    },
+    {
+      "name": "Student loans and debt",
+      "description": "Bills addressing student loan terms, interest rates, repayment plans, forgiveness, and refinancing of education debt."
+    },
+    {
+      "name": "Higher education institutions and accreditation",
+      "description": "Bills governing colleges and universities, accreditation, governance, campus oversight, and institutional accountability."
+    },
+    {
+      "name": "Minority-serving institutions",
+      "description": "Bills supporting historically Black colleges, tribal colleges, Hispanic-serving institutions, and other minority-serving schools."
+    },
+    {
+      "name": "Career, technical, and vocational education",
+      "description": "Bills addressing job training programs, apprenticeships, trade skills, and career and technical education pathways."
+    },
+    {
+      "name": "STEM and digital learning",
+      "description": "Bills promoting science, technology, engineering, math education, computer science, and educational technology in classrooms."
+    },
+    {
+      "name": "Educational equity and access",
+      "description": "Bills addressing achievement gaps, support for low-income or disadvantaged students, desegregation, and equal access to quality education."
+    },
+    {
+      "name": "English learners and language education",
+      "description": "Bills addressing instruction for English language learners, bilingual education, and language access programs."
+    },
+    {
+      "name": "Adult and literacy education",
+      "description": "Bills concerning adult basic education, literacy programs, GED attainment, and continuing education for adults."
+    },
+    {
+      "name": "Civil rights and discrimination in schools",
+      "description": "Bills addressing harassment, discrimination, Title IX enforcement, and equal treatment of students based on protected characteristics."
+    },
+    {
+      "name": "Student health and well-being",
+      "description": "Bills addressing school meals, mental health services, counseling, and physical wellness programs for students."
+    },
+    {
+      "name": "Education research and data",
+      "description": "Bills concerning collection of education statistics, research initiatives, and assessment of educational outcomes."
+    }
+  ],
+  "Commerce": [
+    {
+      "name": "Small business support",
+      "description": "Bills providing loans, grants, technical assistance, or regulatory relief to help small businesses and startups form, grow, and compete."
+    },
+    {
+      "name": "Consumer protection",
+      "description": "Bills guarding shoppers against fraud, deceptive advertising, unsafe products, hidden fees, and unfair business practices."
+    },
+    {
+      "name": "Product safety standards",
+      "description": "Bills setting safety requirements, recalls, labeling, and testing rules for consumer goods like toys, appliances, and household products."
+    },
+    {
+      "name": "Competition and antitrust",
+      "description": "Bills addressing monopolies, mergers, anticompetitive conduct, and efforts to keep markets open and fair for businesses and consumers."
+    },
+    {
+      "name": "International trade and exports",
+      "description": "Bills on tariffs, import/export rules, trade agreements, customs, and helping U.S. companies sell goods and services abroad."
+    },
+    {
+      "name": "Manufacturing and industrial policy",
+      "description": "Bills promoting domestic manufacturing, supply chains, industrial competitiveness, and reshoring of production."
+    },
+    {
+      "name": "Consumer credit and lending",
+      "description": "Bills regulating credit cards, loans, debt collection, credit reporting, and lending practices that affect consumers and businesses."
+    },
+    {
+      "name": "Data privacy and security",
+      "description": "Bills governing how companies collect, use, store, and protect consumers' personal and commercial data."
+    },
+    {
+      "name": "E-commerce and online marketplaces",
+      "description": "Bills addressing internet retail, digital platforms, online payments, and rules for buying and selling over the internet."
+    },
+    {
+      "name": "Intellectual property and trademarks",
+      "description": "Bills on patents, trademarks, copyrights, trade secrets, and counterfeiting that affect commercial products and brands."
+    },
+    {
+      "name": "Business regulation and licensing",
+      "description": "Bills setting rules for incorporation, professional licensing, occupational requirements, and general business compliance burdens."
+    },
+    {
+      "name": "Tourism and travel industry",
+      "description": "Bills promoting travel, hospitality, and tourism, including marketing of U.S. destinations and support for the visitor economy."
+    },
+    {
+      "name": "Economic development",
+      "description": "Bills fostering regional growth, enterprise zones, community revitalization, and incentives to attract investment and jobs."
+    },
+    {
+      "name": "Insurance industry",
+      "description": "Bills regulating commercial and consumer insurance markets, coverage standards, and insurer practices outside of health and disaster programs."
+    },
+    {
+      "name": "Advertising and marketing practices",
+      "description": "Bills governing truth in advertising, telemarketing, spam, endorsements, and how products and services are promoted."
+    },
+    {
+      "name": "Weights, measures, and standards",
+      "description": "Bills setting technical standards, metrology, and measurement rules used in commercial transactions and industry."
+    },
+    {
+      "name": "Disaster aid for businesses",
+      "description": "Bills providing economic recovery assistance, loans, and relief to businesses affected by disasters and economic emergencies."
+    },
+    {
+      "name": "Statistics and economic data",
+      "description": "Bills directing the collection and reporting of census, trade, and economic statistics used to track commercial activity."
+    }
+  ],
+  "Science, Technology, Communications": [
+    {
+      "name": "Internet access and broadband",
+      "description": "Bills expanding high-speed internet infrastructure, closing the digital divide, and subsidizing connectivity for rural, low-income, or underserved communities."
+    },
+    {
+      "name": "Net neutrality and internet regulation",
+      "description": "Bills governing how internet service providers treat online traffic, data throttling, and the open operation of the internet."
+    },
+    {
+      "name": "Wireless spectrum and 5G",
+      "description": "Bills allocating, auctioning, or managing radio spectrum and deploying next-generation wireless networks."
+    },
+    {
+      "name": "Broadcasting and media",
+      "description": "Bills regulating television, radio, cable, satellite broadcasting, media ownership, and content standards over the airwaves."
+    },
+    {
+      "name": "Telephone and communications services",
+      "description": "Bills addressing phone service, robocalls, caller ID spoofing, 911 systems, and universal telecommunications access."
+    },
+    {
+      "name": "Space exploration and NASA",
+      "description": "Bills directing civilian space missions, satellites, planetary exploration, and the operation of space agencies and programs."
+    },
+    {
+      "name": "Commercial space industry",
+      "description": "Bills regulating and promoting private spaceflight, commercial launches, satellite businesses, and space resource activities."
+    },
+    {
+      "name": "Scientific research funding",
+      "description": "Bills supporting basic and applied research, national laboratories, scientific grants, and federal science agencies."
+    },
+    {
+      "name": "STEM education and workforce",
+      "description": "Bills promoting science, technology, engineering, and math education, training, and building a skilled technical workforce."
+    },
+    {
+      "name": "Emerging technologies and artificial intelligence",
+      "description": "Bills governing the development, oversight, and ethical use of AI, robotics, quantum computing, and other cutting-edge technologies."
+    },
+    {
+      "name": "Cybersecurity",
+      "description": "Bills protecting networks, critical infrastructure, and digital systems from hacking, cyberattacks, and online threats."
+    },
+    {
+      "name": "Data privacy and consumer protection online",
+      "description": "Bills regulating how companies collect, store, share, and protect personal data and the privacy of internet users."
+    },
+    {
+      "name": "Social media and online platforms",
+      "description": "Bills addressing content moderation, platform accountability, online speech, and the conduct of major internet companies."
+    },
+    {
+      "name": "Biotechnology and genetic research",
+      "description": "Bills governing biotechnology, genetic engineering, biomedical research tools, and advances in the life sciences."
+    },
+    {
+      "name": "Weather, climate science, and earth observation",
+      "description": "Bills supporting weather forecasting, climate research, satellites, and atmospheric and oceanic data systems."
+    },
+    {
+      "name": "Technology innovation and competitiveness",
+      "description": "Bills boosting domestic technology manufacturing, semiconductors, supply chains, and U.S. leadership in advanced industries."
+    },
+    {
+      "name": "Standards, patents, and metrology",
+      "description": "Bills setting technical standards, measurement systems, and intellectual property protections for inventions and technology."
+    }
+  ],
+  "Emergency Management": [
+    {
+      "name": "Disaster relief funding",
+      "description": "Bills that provide, expand, or set rules for federal disaster aid and recovery money to states, communities, and individuals after major disasters."
+    },
+    {
+      "name": "FEMA operations and reform",
+      "description": "Bills that restructure, oversee, or change the authorities and management of the Federal Emergency Management Agency and federal disaster response coordination."
+    },
+    {
+      "name": "Disaster preparedness and planning",
+      "description": "Bills promoting readiness through emergency plans, training, drills, stockpiles, and state and local preparedness grants before disasters strike."
+    },
+    {
+      "name": "Hazard mitigation and resilience",
+      "description": "Bills funding or requiring projects and building standards that reduce future disaster damage, such as flood control, fire-resistant construction, and infrastructure hardening."
+    },
+    {
+      "name": "Wildfire response",
+      "description": "Bills addressing wildfire prevention, firefighting resources, evacuation, and recovery for fire-affected communities."
+    },
+    {
+      "name": "Flooding and hurricanes",
+      "description": "Bills dealing with hurricane, storm surge, and flood response, including levees, dams, and coastal storm protection efforts."
+    },
+    {
+      "name": "Earthquakes and geological hazards",
+      "description": "Bills addressing preparedness, warning systems, and response for earthquakes, volcanoes, landslides, and tsunamis."
+    },
+    {
+      "name": "Emergency alerts and warning systems",
+      "description": "Bills improving public warning, alert notifications, and emergency communication systems that notify people of imminent threats."
+    },
+    {
+      "name": "First responder support",
+      "description": "Bills providing equipment, training, funding, and protections for firefighters, emergency medical services, and other disaster response personnel."
+    },
+    {
+      "name": "Emergency communications interoperability",
+      "description": "Bills ensuring responders' radio and communication networks work together during emergencies, including 911 systems and public safety broadband."
+    },
+    {
+      "name": "Public health emergencies",
+      "description": "Bills addressing disaster response to disease outbreaks, pandemics, and medical surge capacity during declared emergencies."
+    },
+    {
+      "name": "Disaster housing and shelter",
+      "description": "Bills providing temporary housing, sheltering, and rebuilding assistance for people displaced by disasters."
+    },
+    {
+      "name": "Flood insurance",
+      "description": "Bills governing the National Flood Insurance Program, flood maps, premiums, and coverage for property owners in flood-prone areas."
+    },
+    {
+      "name": "Disaster recovery for businesses and agriculture",
+      "description": "Bills providing loans, grants, and relief to help businesses, farmers, and economies recover after disasters."
+    },
+    {
+      "name": "Vulnerable populations in disasters",
+      "description": "Bills ensuring disaster response meets the needs of the elderly, disabled, children, low-income, and other at-risk groups."
+    },
+    {
+      "name": "Climate-related disaster response",
+      "description": "Bills addressing emergency management for extreme heat, drought, and other intensifying climate-driven hazards."
+    }
+  ],
+  "Energy": [
+    {
+      "name": "Renewable energy",
+      "description": "Bills promoting or regulating solar, wind, geothermal, hydropower, and other renewable electricity sources, including tax incentives and deployment programs for clean energy."
+    },
+    {
+      "name": "Oil and gas production",
+      "description": "Bills addressing domestic petroleum and natural gas drilling, leasing, fracking, pipelines, refining, and offshore oil development."
+    },
+    {
+      "name": "Coal",
+      "description": "Bills dealing with coal mining, coal-fired power plants, coal exports, and the regulation or support of the coal industry."
+    },
+    {
+      "name": "Nuclear energy",
+      "description": "Bills governing nuclear power plants, reactor licensing and safety, nuclear waste storage and disposal, and uranium supply."
+    },
+    {
+      "name": "Electric grid and transmission",
+      "description": "Bills modernizing the power grid, expanding transmission lines, improving grid reliability and resilience, and regulating utilities and electricity markets."
+    },
+    {
+      "name": "Energy efficiency",
+      "description": "Bills setting appliance and building efficiency standards, weatherization programs, and incentives to reduce energy consumption."
+    },
+    {
+      "name": "Energy prices and consumer costs",
+      "description": "Bills aimed at lowering or stabilizing energy bills, addressing fuel price spikes, and providing energy assistance to households."
+    },
+    {
+      "name": "Strategic reserves and energy security",
+      "description": "Bills concerning the Strategic Petroleum Reserve, fuel stockpiles, energy imports and exports, and protecting energy supply from disruption."
+    },
+    {
+      "name": "Energy research and innovation",
+      "description": "Bills funding research, development, and demonstration of new energy technologies, including national labs and emerging energy sources."
+    },
+    {
+      "name": "Carbon capture and emissions from energy",
+      "description": "Bills addressing carbon capture and storage, methane emissions from energy operations, and decarbonizing power generation."
+    },
+    {
+      "name": "Biofuels and alternative fuels",
+      "description": "Bills supporting ethanol, biodiesel, hydrogen, and other alternative transportation fuels and renewable fuel standards."
+    },
+    {
+      "name": "Energy storage and batteries",
+      "description": "Bills promoting battery technology, grid-scale storage, and the critical minerals supply chain for energy storage."
+    },
+    {
+      "name": "Electric vehicles and charging",
+      "description": "Bills supporting electric vehicle adoption, charging infrastructure deployment, and incentives for clean transportation energy."
+    },
+    {
+      "name": "Pipeline and energy infrastructure safety",
+      "description": "Bills regulating the siting, permitting, and safety of pipelines, refineries, and other energy facilities."
+    },
+    {
+      "name": "Federal energy agencies and regulation",
+      "description": "Bills reorganizing or directing federal energy agencies, reforming permitting processes, and setting overall national energy policy and planning."
+    }
+  ],
+  "Environmental Protection": [
+    {
+      "name": "Air pollution and smog",
+      "description": "Bills setting or enforcing limits on air pollutants, vehicle and industrial emissions, soot, ozone, and air quality standards."
+    },
+    {
+      "name": "Clean water and drinking water safety",
+      "description": "Bills protecting lakes, rivers, and groundwater from pollution and ensuring safe drinking water supplies and treatment."
+    },
+    {
+      "name": "Toxic chemicals and contaminants",
+      "description": "Bills regulating hazardous substances like PFAS, lead, asbestos, and other toxic chemicals in products, water, or the environment."
+    },
+    {
+      "name": "Hazardous waste and cleanup",
+      "description": "Bills addressing Superfund sites, brownfields, and the cleanup of contaminated land and hazardous waste disposal."
+    },
+    {
+      "name": "Solid waste and recycling",
+      "description": "Bills on garbage disposal, landfills, recycling programs, plastic pollution, and reducing single-use waste."
+    },
+    {
+      "name": "Pesticides and agricultural runoff",
+      "description": "Bills regulating pesticide use and approval and controlling fertilizer and agricultural pollution that reaches waterways."
+    },
+    {
+      "name": "Climate change and greenhouse gases",
+      "description": "Bills aimed at reducing carbon emissions, addressing global warming, and adapting communities to climate impacts."
+    },
+    {
+      "name": "Oil spills and chemical accidents",
+      "description": "Bills preventing, responding to, and assigning liability for oil spills, chemical releases, and other environmental disasters."
+    },
+    {
+      "name": "Wetlands and ecosystem protection",
+      "description": "Bills protecting and restoring wetlands, estuaries, watersheds, and natural habitats from degradation."
+    },
+    {
+      "name": "Environmental justice",
+      "description": "Bills addressing pollution burdens and health risks disproportionately affecting low-income and minority communities."
+    },
+    {
+      "name": "Mining and drilling pollution",
+      "description": "Bills controlling the environmental damage and contamination caused by mining, fracking, and resource extraction."
+    },
+    {
+      "name": "Radiation and nuclear waste",
+      "description": "Bills managing radioactive waste, nuclear contamination cleanup, and protection from radiation hazards."
+    },
+    {
+      "name": "Noise and light pollution",
+      "description": "Bills addressing excessive noise and artificial light and their effects on people and the environment."
+    },
+    {
+      "name": "EPA authority and enforcement",
+      "description": "Bills reshaping the Environmental Protection Agency's powers, permitting processes, penalties, and enforcement tools."
+    },
+    {
+      "name": "Environmental review and permitting",
+      "description": "Bills governing environmental impact assessments and the approval process for projects affecting the environment."
+    },
+    {
+      "name": "Pollution monitoring and right-to-know",
+      "description": "Bills requiring tracking, reporting, and public disclosure of pollution and emissions data."
+    }
+  ],
+  "Labor and Employment": [
+    {
+      "name": "Minimum wage and overtime pay",
+      "description": "Bills setting or raising the minimum wage, tipped wages, or overtime eligibility and pay rules for workers."
+    },
+    {
+      "name": "Workplace safety and health",
+      "description": "Bills regulating job-site hazards, occupational safety standards, inspections, and protections against unsafe working conditions."
+    },
+    {
+      "name": "Union rights and collective bargaining",
+      "description": "Bills affecting workers' rights to organize, form unions, bargain collectively, strike, or addressing union dues and elections."
+    },
+    {
+      "name": "Workplace discrimination and harassment",
+      "description": "Bills prohibiting employment discrimination or harassment based on race, sex, age, disability, religion, or other protected traits, and ensuring equal pay."
+    },
+    {
+      "name": "Family and medical leave",
+      "description": "Bills creating or expanding paid or unpaid leave for illness, childbirth, caregiving, or family emergencies."
+    },
+    {
+      "name": "Unemployment benefits",
+      "description": "Bills governing unemployment insurance eligibility, benefit amounts, duration, and assistance for laid-off workers."
+    },
+    {
+      "name": "Worker retirement and pensions",
+      "description": "Bills regulating employer-sponsored retirement plans, pension protections, 401(k)s, and private retirement savings security."
+    },
+    {
+      "name": "Employee benefits and health coverage",
+      "description": "Bills addressing employer-provided health insurance, fringe benefits, and other non-wage compensation for workers."
+    },
+    {
+      "name": "Job training and workforce development",
+      "description": "Bills funding or shaping skills training, apprenticeships, reemployment services, and programs preparing people for jobs."
+    },
+    {
+      "name": "Worker classification and gig work",
+      "description": "Bills defining who counts as an employee versus an independent contractor and setting protections for gig and contract workers."
+    },
+    {
+      "name": "Child labor and youth employment",
+      "description": "Bills regulating the employment of minors, including hours, hazardous work restrictions, and youth labor protections."
+    },
+    {
+      "name": "Hiring practices and background screening",
+      "description": "Bills governing how employers recruit, screen, and hire workers, including credit checks, criminal history, and fair-chance rules."
+    },
+    {
+      "name": "Federal workforce and government employees",
+      "description": "Bills setting pay, benefits, hiring, and workplace rules for federal civilian employees and the government as an employer."
+    },
+    {
+      "name": "Layoffs and plant closings",
+      "description": "Bills requiring advance notice of mass layoffs or facility closures and assisting workers affected by displacement."
+    },
+    {
+      "name": "Wage theft and labor law enforcement",
+      "description": "Bills strengthening enforcement against unpaid wages, misclassification, and other violations of labor protections."
+    },
+    {
+      "name": "Worker injury compensation",
+      "description": "Bills addressing workers' compensation, disability benefits for job injuries, and support for injured workers."
+    },
+    {
+      "name": "Veterans and military spouse employment",
+      "description": "Bills promoting hiring, job protections, and employment supports for veterans, reservists, and military families."
+    },
+    {
+      "name": "Whistleblower and worker retaliation protections",
+      "description": "Bills shielding employees from retaliation for reporting violations, exercising rights, or refusing illegal activity."
+    }
+  ],
+  "Foreign Trade and International Finance": [
+    {
+      "name": "Tariffs and import duties",
+      "description": "Bills that set, raise, lower, or suspend tariffs and customs duties on imported goods, including emergency tariff authority and duty-free treatment."
+    },
+    {
+      "name": "Free trade agreements",
+      "description": "Bills that authorize, approve, implement, or amend bilateral and multilateral trade deals and the president's trade negotiating authority."
+    },
+    {
+      "name": "Trade enforcement and unfair practices",
+      "description": "Bills addressing dumping, countervailing duties, intellectual property theft, currency manipulation, and retaliation against unfair foreign trade practices."
+    },
+    {
+      "name": "Export controls and sanctions on trade",
+      "description": "Bills restricting or licensing exports of sensitive goods and technology, and imposing or lifting trade-based economic sanctions on foreign governments."
+    },
+    {
+      "name": "Export promotion and assistance",
+      "description": "Bills that help U.S. companies sell abroad through export financing, the Export-Import Bank, trade missions, and small-business export programs."
+    },
+    {
+      "name": "Customs and border trade administration",
+      "description": "Bills governing customs procedures, import inspections, country-of-origin labeling, and operations of customs and trade agencies at the border."
+    },
+    {
+      "name": "Forced labor and ethical supply chains",
+      "description": "Bills banning imports made with forced or child labor and requiring supply-chain transparency for goods entering the country."
+    },
+    {
+      "name": "Trade with specific countries",
+      "description": "Bills granting, conditioning, or revoking normal trade relations and preferential status with particular nations such as China, Russia, or Cuba."
+    },
+    {
+      "name": "Developing-country trade preferences",
+      "description": "Bills creating or extending programs that give lower-income nations reduced tariffs to encourage their exports to the United States."
+    },
+    {
+      "name": "International Monetary Fund and World Bank",
+      "description": "Bills setting U.S. funding, voting, and policy positions within international financial institutions and global lending bodies."
+    },
+    {
+      "name": "Foreign investment and national security review",
+      "description": "Bills regulating foreign ownership of U.S. companies, assets, and land, including reviews of acquisitions that affect national security."
+    },
+    {
+      "name": "International debt and financial crises",
+      "description": "Bills addressing sovereign debt relief, foreign government defaults, and U.S. participation in stabilizing international financial markets."
+    },
+    {
+      "name": "Trade impact on American workers",
+      "description": "Bills providing retraining, income support, and assistance to workers and communities harmed by import competition and offshoring."
+    },
+    {
+      "name": "International money laundering and illicit finance",
+      "description": "Bills targeting cross-border financial crime, terrorist financing, and the movement of illicit funds through the global financial system."
+    },
+    {
+      "name": "Foreign currency and exchange policy",
+      "description": "Bills dealing with exchange rates, the dollar's international role, and U.S. responses to other countries' currency and monetary policies."
+    }
+  ],
+  "Immigration": [
+    {
+      "name": "Border security and enforcement",
+      "description": "Bills addressing physical barriers, border patrol staffing, surveillance technology, and operations to detect and stop unauthorized crossings at the borders."
+    },
+    {
+      "name": "Asylum and refugees",
+      "description": "Bills setting standards for asylum claims, refugee admissions and resettlement, and protections for people fleeing persecution or danger."
+    },
+    {
+      "name": "Deportation and removal",
+      "description": "Bills governing removal proceedings, grounds for deportation, expedited removal, and the detention of immigrants pending removal."
+    },
+    {
+      "name": "Legal immigration and visas",
+      "description": "Bills setting quotas, categories, and rules for green cards, employment-based and family-based immigration, and visa allocation."
+    },
+    {
+      "name": "Temporary and guest worker visas",
+      "description": "Bills creating or changing nonimmigrant work visas such as H-1B, H-2A farmworker, and seasonal or specialty worker programs."
+    },
+    {
+      "name": "Family-based immigration",
+      "description": "Bills addressing family reunification, sponsorship of relatives, marriage-based immigration, and limits on chain migration."
+    },
+    {
+      "name": "Citizenship and naturalization",
+      "description": "Bills setting the requirements, tests, fees, and processes for becoming a U.S. citizen, including birthright citizenship questions."
+    },
+    {
+      "name": "Dreamers and undocumented youth",
+      "description": "Bills providing legal status, protection from deportation, or a path to citizenship for people brought to the country as children."
+    },
+    {
+      "name": "Pathways to legal status and amnesty",
+      "description": "Bills offering legalization, registry, or earned legal status for undocumented immigrants already living in the country."
+    },
+    {
+      "name": "Employment verification and worksite enforcement",
+      "description": "Bills addressing E-Verify, employer sanctions for hiring unauthorized workers, and workplace immigration inspections."
+    },
+    {
+      "name": "Immigration courts and the legal process",
+      "description": "Bills reforming immigration judges, the backlog of cases, due process protections, and access to counsel in immigration proceedings."
+    },
+    {
+      "name": "Sanctuary policies and federal-local cooperation",
+      "description": "Bills addressing whether and how state and local governments must cooperate with federal immigration enforcement."
+    },
+    {
+      "name": "Visa overstays and tracking",
+      "description": "Bills creating entry-exit systems and measures to identify and address people who remain after their visas expire."
+    },
+    {
+      "name": "Foreign students and exchange visitors",
+      "description": "Bills governing student visas, exchange programs, and the rules for international students studying in the United States."
+    },
+    {
+      "name": "Temporary Protected Status and humanitarian relief",
+      "description": "Bills granting or limiting temporary protected status, humanitarian parole, and relief for people from countries in crisis."
+    },
+    {
+      "name": "Detention conditions and treatment of migrants",
+      "description": "Bills setting standards for immigrant detention facilities, treatment of families and children, and oversight of conditions in custody."
+    },
+    {
+      "name": "Immigration fraud and enforcement against smuggling",
+      "description": "Bills targeting human smuggling, trafficking, document fraud, and criminal exploitation of the immigration system."
+    },
+    {
+      "name": "Immigrant integration and benefits eligibility",
+      "description": "Bills addressing immigrants' access to public benefits, driver's licenses, English programs, and integration into communities."
+    }
+  ],
+  "Law": [
+    {
+      "name": "Civil lawsuits and damages",
+      "description": "Bills setting rules for who can sue, what damages are available, and how civil claims for harm or injury proceed in court."
+    },
+    {
+      "name": "Liability protections and immunity",
+      "description": "Bills granting or limiting legal immunity or liability shields for individuals, businesses, government actors, or specific industries."
+    },
+    {
+      "name": "Class action and mass litigation",
+      "description": "Bills governing how large groups of plaintiffs combine claims, including multidistrict litigation and class certification rules."
+    },
+    {
+      "name": "Lawsuit abuse and frivolous claims",
+      "description": "Bills aimed at curbing meritless litigation through sanctions, loser-pays rules, or restrictions on certain types of suits."
+    },
+    {
+      "name": "Court procedures and rules",
+      "description": "Bills changing federal rules of civil or criminal procedure, evidence, deadlines, or how cases move through the courts."
+    },
+    {
+      "name": "Federal court structure and jurisdiction",
+      "description": "Bills creating or reorganizing courts, defining what cases federal courts can hear, or shifting jurisdiction between state and federal courts."
+    },
+    {
+      "name": "Judges and judicial conduct",
+      "description": "Bills addressing judicial appointments, judgeships, ethics standards, recusal, and discipline of federal judges."
+    },
+    {
+      "name": "Statutes of limitations",
+      "description": "Bills setting or changing time limits for bringing civil or criminal legal actions."
+    },
+    {
+      "name": "Arbitration and dispute resolution",
+      "description": "Bills governing mandatory arbitration clauses, mediation, and alternatives to courtroom litigation."
+    },
+    {
+      "name": "Attorney conduct and legal fees",
+      "description": "Bills regulating lawyers' practices, awarding or capping attorney's fees, and standards for legal representation."
+    },
+    {
+      "name": "Access to justice and legal aid",
+      "description": "Bills expanding the public's ability to obtain legal help, including funding for legal services and removing barriers to the courts."
+    },
+    {
+      "name": "Contracts and commercial law",
+      "description": "Bills setting rules for enforceable agreements, business transactions, and commercial dealings between parties."
+    },
+    {
+      "name": "Bankruptcy and debt relief",
+      "description": "Bills governing how individuals and businesses discharge or restructure debts and how creditors are treated in insolvency."
+    },
+    {
+      "name": "Property and land rights",
+      "description": "Bills addressing ownership, title, eminent domain, and disputes over real or personal property."
+    },
+    {
+      "name": "Estates, wills, and inheritance",
+      "description": "Bills concerning how property passes at death, trusts, probate, and family inheritance rights."
+    },
+    {
+      "name": "Legal status of persons and entities",
+      "description": "Bills defining personhood, corporate legal status, guardianship, capacity, or the rights of recognized legal entities."
+    },
+    {
+      "name": "Government claims and sovereign immunity",
+      "description": "Bills setting when and how people can sue the federal government or recover compensation from it."
+    },
+    {
+      "name": "Forensic evidence and expert testimony",
+      "description": "Bills setting standards for scientific evidence, expert witnesses, and reliability of proof used in legal proceedings."
+    }
+  ],
+  "Native Americans": [
+    {
+      "name": "Tribal recognition and status",
+      "description": "Bills that grant or restore federal recognition to a tribe, define a tribe's legal status, or set the process for acknowledging tribal sovereignty."
+    },
+    {
+      "name": "Tribal land and trust management",
+      "description": "Bills that take land into trust, transfer or restore land to tribes, settle land claims, or set rules for managing tribal trust lands and resources."
+    },
+    {
+      "name": "Tribal self-government and sovereignty",
+      "description": "Bills that expand tribal self-determination, self-governance compacts, jurisdiction over tribal territory, or the contracting of federal programs to tribes."
+    },
+    {
+      "name": "Native American health care",
+      "description": "Bills addressing the Indian Health Service, tribal clinics, behavioral health, and health programs serving American Indians and Alaska Natives."
+    },
+    {
+      "name": "Native education and language",
+      "description": "Bills funding tribal schools and colleges, Bureau of Indian Education programs, and the preservation or teaching of Native languages and culture."
+    },
+    {
+      "name": "Tribal economic development",
+      "description": "Bills promoting business development, jobs, infrastructure, broadband, energy projects, and economic opportunity in tribal communities."
+    },
+    {
+      "name": "Indian gaming",
+      "description": "Bills regulating tribal casinos and gaming operations, gaming compacts, and the use of gaming revenue."
+    },
+    {
+      "name": "Public safety and justice in Indian Country",
+      "description": "Bills addressing tribal law enforcement, tribal courts, criminal jurisdiction, and crime on reservations and Native lands."
+    },
+    {
+      "name": "Missing and murdered Indigenous people",
+      "description": "Bills responding to violence against Native women and the crisis of missing and murdered Indigenous persons, including investigation and data efforts."
+    },
+    {
+      "name": "Cultural protection and repatriation",
+      "description": "Bills protecting sacred sites, returning ancestral remains and cultural items, and safeguarding Native artifacts and traditions."
+    },
+    {
+      "name": "Treaty and trust obligations",
+      "description": "Bills enforcing or clarifying federal treaty rights, the federal trust responsibility, and settlements of breaches of that responsibility."
+    },
+    {
+      "name": "Native housing",
+      "description": "Bills supporting housing assistance, home construction, and housing programs for tribes and individual Native families."
+    },
+    {
+      "name": "Water, hunting, and fishing rights",
+      "description": "Bills settling tribal water rights claims and protecting treaty-based hunting, fishing, and gathering rights."
+    },
+    {
+      "name": "Alaska Natives and Native Hawaiians",
+      "description": "Bills specific to Alaska Native corporations and villages or to Native Hawaiian programs, benefits, and self-determination."
+    },
+    {
+      "name": "Federal-tribal administration and consultation",
+      "description": "Bills reforming the Bureau of Indian Affairs, requiring consultation with tribes, and improving how federal agencies serve Native peoples."
+    },
+    {
+      "name": "Urban and individual Indian programs",
+      "description": "Bills serving Native Americans living off-reservation, including urban Indian health and services and benefits for individual tribal members."
+    }
+  ],
+  "Agriculture and Food": [
+    {
+      "name": "Farm subsidies and crop insurance",
+      "description": "Bills setting commodity support payments, price guarantees, federal crop insurance, and disaster aid for farmers."
+    },
+    {
+      "name": "Food safety",
+      "description": "Bills regulating contamination, inspection, recalls, and handling of meat, produce, and other foods to protect consumers."
+    },
+    {
+      "name": "Food assistance and nutrition programs",
+      "description": "Bills governing SNAP, school meals, WIC, and other programs that help people afford and access healthy food."
+    },
+    {
+      "name": "Farm labor and farmworkers",
+      "description": "Bills addressing wages, working conditions, safety, and the agricultural workforce, including seasonal and migrant labor."
+    },
+    {
+      "name": "Organic and local food",
+      "description": "Bills promoting organic certification, farmers markets, local food systems, and small or beginning farmers."
+    },
+    {
+      "name": "Agricultural trade and exports",
+      "description": "Bills dealing with exporting and importing farm products, tariffs on agricultural goods, and foreign market access for producers."
+    },
+    {
+      "name": "Livestock and animal agriculture",
+      "description": "Bills regulating cattle, poultry, dairy, and hog production, animal disease, and treatment of farm animals."
+    },
+    {
+      "name": "Crops and plant production",
+      "description": "Bills addressing seeds, fertilizer, pesticides, plant disease, specialty crops, and genetically modified plants."
+    },
+    {
+      "name": "Soil, water, and farmland conservation",
+      "description": "Bills supporting sustainable farming practices, soil health, water use, and protection of farmland from development."
+    },
+    {
+      "name": "Agricultural research and education",
+      "description": "Bills funding farm research, extension services, land-grant universities, and new agricultural technology."
+    },
+    {
+      "name": "Rural development",
+      "description": "Bills supporting infrastructure, broadband, credit, and economic growth in farming and rural communities."
+    },
+    {
+      "name": "Farm credit and finance",
+      "description": "Bills governing farm loans, lending institutions, debt relief, and financial support for agricultural operations."
+    },
+    {
+      "name": "Food labeling and marketing",
+      "description": "Bills setting requirements for how foods are labeled, advertised, and marketed, including country-of-origin and ingredient disclosure."
+    },
+    {
+      "name": "Biofuels and agricultural energy",
+      "description": "Bills promoting ethanol, biodiesel, and other energy products derived from crops and agricultural materials."
+    },
+    {
+      "name": "Pesticides and agricultural chemicals",
+      "description": "Bills regulating the approval, use, and safety of pesticides, herbicides, and other chemicals used in farming."
+    },
+    {
+      "name": "Fisheries and aquaculture",
+      "description": "Bills addressing fish farming, seafood production, and commercial harvesting of aquatic food products."
+    },
+    {
+      "name": "Hunger relief and food waste",
+      "description": "Bills aimed at reducing food insecurity, supporting food banks, and cutting food waste through donation and recovery."
+    }
+  ],
+  "Water Resources Development": [
+    {
+      "name": "Dams and reservoirs",
+      "description": "Bills addressing the construction, maintenance, repair, removal, or safety of dams and reservoirs for water storage and management."
+    },
+    {
+      "name": "Flood control and levees",
+      "description": "Bills funding or directing flood prevention projects, levee construction and repair, floodplain management, and protection of communities from flooding."
+    },
+    {
+      "name": "Harbors and navigation channels",
+      "description": "Bills authorizing dredging, deepening, and maintenance of harbors, ports, and inland navigation channels to support shipping and waterway commerce."
+    },
+    {
+      "name": "Drinking water supply",
+      "description": "Bills ensuring reliable supplies of clean drinking water through new water supply projects, treatment infrastructure, and storage systems."
+    },
+    {
+      "name": "Water treatment and wastewater systems",
+      "description": "Bills supporting the construction or upgrade of wastewater treatment plants, sewer systems, and stormwater infrastructure."
+    },
+    {
+      "name": "Irrigation and agricultural water",
+      "description": "Bills providing water delivery infrastructure, irrigation projects, and water allocation for farming and agricultural use."
+    },
+    {
+      "name": "Drought and water scarcity",
+      "description": "Bills addressing drought response, water conservation, recycling and reuse, desalination, and management of limited water resources in arid regions."
+    },
+    {
+      "name": "River and watershed restoration",
+      "description": "Bills funding ecosystem restoration, river and wetland rehabilitation, and watershed-scale projects to restore natural water systems."
+    },
+    {
+      "name": "Coastal and shoreline protection",
+      "description": "Bills addressing beach renourishment, erosion control, coastal storm risk reduction, and protection of shorelines and estuaries."
+    },
+    {
+      "name": "Water project funding and cost-sharing",
+      "description": "Bills establishing financing mechanisms, loan programs, federal-state-local cost-sharing arrangements, and trust funds for water infrastructure projects."
+    },
+    {
+      "name": "Army Corps of Engineers projects",
+      "description": "Bills authorizing, modifying, or deauthorizing specific civil works projects carried out by the Army Corps of Engineers."
+    },
+    {
+      "name": "Interstate water rights and allocation",
+      "description": "Bills resolving water rights disputes, interstate compacts, and allocation of shared rivers and aquifers between states or jurisdictions."
+    },
+    {
+      "name": "Groundwater and aquifer management",
+      "description": "Bills addressing the protection, recharge, and sustainable management of groundwater resources and aquifers."
+    },
+    {
+      "name": "Hydropower and water-based energy",
+      "description": "Bills concerning hydroelectric power generation at dams and water facilities and the development of water-related energy infrastructure."
+    }
+  ],
+  "Civil Rights and Liberties, Minority Issues": [
+    {
+      "name": "Voting rights",
+      "description": "Bills protecting access to the ballot, preventing voter discrimination, restoring voting rights, or guarding against practices that disenfranchise minority voters."
+    },
+    {
+      "name": "Racial discrimination and equality",
+      "description": "Bills addressing discrimination based on race, color, or national origin in employment, housing, education, public accommodations, or government programs."
+    },
+    {
+      "name": "LGBTQ rights",
+      "description": "Bills addressing discrimination or protections based on sexual orientation or gender identity, including marriage, employment, and public accommodations."
+    },
+    {
+      "name": "Women's rights and gender equality",
+      "description": "Bills addressing sex-based discrimination, equal pay, gender equity, and constitutional protections such as the Equal Rights Amendment."
+    },
+    {
+      "name": "Disability rights",
+      "description": "Bills protecting people with disabilities from discrimination and ensuring access to facilities, services, employment, and accommodations."
+    },
+    {
+      "name": "Religious freedom",
+      "description": "Bills protecting the free exercise of religion, preventing religious discrimination, or addressing the relationship between religion and government."
+    },
+    {
+      "name": "Free speech and expression",
+      "description": "Bills protecting or regulating freedom of speech, the press, assembly, and association, including on campuses and online platforms."
+    },
+    {
+      "name": "Privacy and government surveillance",
+      "description": "Bills addressing personal privacy, data protection, and limits on government monitoring or collection of citizens' information."
+    },
+    {
+      "name": "Hate crimes",
+      "description": "Bills defining, penalizing, or improving the reporting and prosecution of crimes motivated by bias against protected groups."
+    },
+    {
+      "name": "Immigrant and language minority protections",
+      "description": "Bills addressing the civil rights of immigrants and people with limited English proficiency, including language access to services."
+    },
+    {
+      "name": "Age discrimination",
+      "description": "Bills protecting people from discrimination based on age in employment, services, or other settings."
+    },
+    {
+      "name": "Native American and tribal civil rights",
+      "description": "Bills protecting the civil rights, sovereignty, and equal treatment of Native Americans, Alaska Natives, and other indigenous peoples."
+    },
+    {
+      "name": "Equal access to housing",
+      "description": "Bills preventing discrimination in the sale, rental, and financing of housing and promoting fair housing practices."
+    },
+    {
+      "name": "Equal access to education",
+      "description": "Bills addressing discrimination in schools and ensuring equal educational opportunity regardless of protected characteristics."
+    },
+    {
+      "name": "Reproductive rights and bodily autonomy",
+      "description": "Bills addressing access to contraception, abortion, and related personal decisions framed as civil liberties."
+    },
+    {
+      "name": "Due process and detention rights",
+      "description": "Bills protecting individuals from unlawful detention, ensuring fair treatment in legal proceedings, and safeguarding habeas corpus and related liberties."
+    },
+    {
+      "name": "Civil rights enforcement and remedies",
+      "description": "Bills strengthening the agencies, commissions, and legal tools used to investigate and remedy civil rights violations."
+    },
+    {
+      "name": "Reparations and historical injustice",
+      "description": "Bills acknowledging, studying, or providing redress for past discrimination such as slavery, segregation, or wartime internment."
+    }
+  ],
+  "Housing and Community Development": [
+    {
+      "name": "Affordable housing supply",
+      "description": "Bills that fund, finance, or incentivize the construction and preservation of affordable rental and ownership housing, including low-income housing tax credits and housing trust funds."
+    },
+    {
+      "name": "Rental assistance and vouchers",
+      "description": "Bills addressing housing choice vouchers, Section 8, project-based rental aid, and other programs that help low-income tenants pay rent."
+    },
+    {
+      "name": "Public housing",
+      "description": "Bills governing the funding, operation, modernization, or redevelopment of public housing managed by local housing authorities."
+    },
+    {
+      "name": "Homelessness",
+      "description": "Bills providing emergency shelter, transitional and permanent supportive housing, outreach, and services aimed at preventing and ending homelessness."
+    },
+    {
+      "name": "Homeownership and mortgage access",
+      "description": "Bills supporting first-time homebuyers, down payment assistance, mortgage insurance, and access to home loans for underserved borrowers."
+    },
+    {
+      "name": "Fair housing and discrimination",
+      "description": "Bills enforcing fair housing laws, combating housing discrimination, and addressing segregation and equal access to housing opportunity."
+    },
+    {
+      "name": "Foreclosure and eviction protection",
+      "description": "Bills offering relief to homeowners facing foreclosure or tenants facing eviction, including moratoriums, mediation, and tenant rights."
+    },
+    {
+      "name": "Community and economic development",
+      "description": "Bills funding community development block grants, neighborhood revitalization, and local economic development in distressed areas."
+    },
+    {
+      "name": "Rural housing",
+      "description": "Bills addressing housing programs, loans, and development specifically targeted at rural communities and small towns."
+    },
+    {
+      "name": "Native and tribal housing",
+      "description": "Bills providing housing assistance and development funding for Native American, Alaska Native, and Native Hawaiian communities."
+    },
+    {
+      "name": "Veterans and special-needs housing",
+      "description": "Bills creating or funding housing for veterans, elderly residents, people with disabilities, and other populations with special housing needs."
+    },
+    {
+      "name": "Housing affordability and cost of living",
+      "description": "Bills addressing rising rents, housing costs, and affordability pressures, including rent regulation and cost-burden relief measures."
+    },
+    {
+      "name": "Housing quality and safety",
+      "description": "Bills setting standards for housing conditions, lead paint and mold remediation, weatherization, and energy efficiency in homes."
+    },
+    {
+      "name": "Disaster housing recovery",
+      "description": "Bills providing housing assistance, rebuilding aid, and resilience measures for communities recovering from natural disasters."
+    },
+    {
+      "name": "Manufactured and mobile homes",
+      "description": "Bills regulating manufactured housing standards, financing, and protections for residents of mobile home communities."
+    },
+    {
+      "name": "Housing finance system",
+      "description": "Bills governing Fannie Mae, Freddie Mac, the Federal Housing Finance Agency, and the broader secondary mortgage market and housing finance regulation."
+    },
+    {
+      "name": "Zoning and land use",
+      "description": "Bills encouraging local zoning reform, density, and land-use changes to expand housing development and remove regulatory barriers."
+    }
+  ],
+  "Social Welfare": [
+    {
+      "name": "Cash assistance for low-income families",
+      "description": "Bills addressing welfare programs like Temporary Assistance for Needy Families (TANF) that provide direct cash aid and work requirements for poor families."
+    },
+    {
+      "name": "Food assistance",
+      "description": "Bills dealing with the Supplemental Nutrition Assistance Program (SNAP/food stamps), food banks, and other programs that help low-income people afford food."
+    },
+    {
+      "name": "Child care and early childhood support",
+      "description": "Bills funding or regulating subsidized child care, Head Start, and assistance helping working parents pay for the care of young children."
+    },
+    {
+      "name": "Support for people with disabilities",
+      "description": "Bills addressing Supplemental Security Income, disability benefits, and services that help people with disabilities meet basic living needs."
+    },
+    {
+      "name": "Help for seniors and the aging",
+      "description": "Bills funding services for older Americans such as meals programs, aging-in-place support, and community services for the elderly outside of pensions and health care."
+    },
+    {
+      "name": "Homelessness and housing aid",
+      "description": "Bills providing shelter, emergency assistance, and support services aimed at preventing or ending homelessness for individuals and families."
+    },
+    {
+      "name": "Foster care and child welfare",
+      "description": "Bills addressing foster care, adoption assistance, and protective services for abused, neglected, or vulnerable children."
+    },
+    {
+      "name": "Charitable organizations and nonprofits",
+      "description": "Bills supporting or regulating charities, faith-based service providers, volunteer programs, and community-based social service organizations."
+    },
+    {
+      "name": "Energy and utility assistance",
+      "description": "Bills helping low-income households pay for heating, cooling, and other utility costs, such as the Low Income Home Energy Assistance Program."
+    },
+    {
+      "name": "Family and caregiver support",
+      "description": "Bills providing support to caregivers, family leave assistance, and programs strengthening family stability and parenting."
+    },
+    {
+      "name": "Anti-poverty and economic mobility programs",
+      "description": "Bills creating or expanding broad programs aimed at lifting people out of poverty and helping them achieve self-sufficiency and economic mobility."
+    },
+    {
+      "name": "Benefit eligibility and program integrity",
+      "description": "Bills setting rules for who qualifies for welfare benefits, verifying eligibility, and preventing fraud or improper payments in assistance programs."
+    },
+    {
+      "name": "Disaster and emergency relief for individuals",
+      "description": "Bills providing direct social welfare aid to individuals and families recovering from disasters, crises, or sudden economic hardship."
+    },
+    {
+      "name": "Support for veterans' and military families' welfare",
+      "description": "Bills providing social services and welfare assistance specifically tailored to the basic needs of veterans and their families."
+    }
+  ],
+  "Families": [
+    {
+      "name": "Child care and early childhood",
+      "description": "Bills that fund, expand, or regulate child care services, day care providers, and early childhood support for working parents."
+    },
+    {
+      "name": "Adoption and foster care",
+      "description": "Bills addressing adoption procedures, foster care systems, kinship care, and support for children awaiting permanent placement."
+    },
+    {
+      "name": "Child abuse and neglect prevention",
+      "description": "Bills aimed at preventing, reporting, and responding to child abuse, neglect, and protecting children's welfare and safety."
+    },
+    {
+      "name": "Child support enforcement",
+      "description": "Bills governing how child support obligations are established, collected, and enforced across parents and states."
+    },
+    {
+      "name": "Family and medical leave",
+      "description": "Bills creating or expanding paid or unpaid leave for workers to care for new children, sick relatives, or family emergencies."
+    },
+    {
+      "name": "Parental rights and custody",
+      "description": "Bills addressing custody disputes, visitation, parental rights, guardianship, and the legal relationship between parents and children."
+    },
+    {
+      "name": "Domestic violence and family safety",
+      "description": "Bills addressing intimate partner violence, family abuse intervention, shelters, and protection for victims within households."
+    },
+    {
+      "name": "Marriage and divorce",
+      "description": "Bills affecting marriage laws, recognition, divorce proceedings, and the legal status of spousal relationships."
+    },
+    {
+      "name": "Family economic security",
+      "description": "Bills providing tax credits, cash assistance, or financial support specifically targeted to help families with children make ends meet."
+    },
+    {
+      "name": "Aging and caregiving for relatives",
+      "description": "Bills supporting family caregivers and the care of elderly or disabled relatives within the family unit."
+    },
+    {
+      "name": "Teen pregnancy and youth support",
+      "description": "Bills addressing pregnant and parenting teens, youth runaways, and services for at-risk young people and their families."
+    },
+    {
+      "name": "Family planning and reproductive support",
+      "description": "Bills addressing family planning services, fertility, and reproductive health support framed around forming and sustaining families."
+    }
+  ],
+  "Sports and Recreation": [
+    {
+      "name": "College and amateur athletics",
+      "description": "Bills addressing the rights, pay, and treatment of college and amateur athletes, including name-image-likeness compensation, scholarships, and NCAA governance."
+    },
+    {
+      "name": "Doping and fair play",
+      "description": "Bills targeting performance-enhancing drug use, anti-doping enforcement, and integrity rules in competitive sports."
+    },
+    {
+      "name": "Athlete safety and abuse prevention",
+      "description": "Bills protecting athletes from sexual abuse, harassment, or unsafe conditions, including reforms to sports governing bodies like the U.S. Olympic and Paralympic Committee."
+    },
+    {
+      "name": "Youth and school sports",
+      "description": "Bills promoting physical education, youth sports programs, and access to athletics in schools and communities."
+    },
+    {
+      "name": "Women's and equal access in sports",
+      "description": "Bills addressing gender equity, eligibility, and equal opportunity in athletic participation and funding."
+    },
+    {
+      "name": "Disability and adaptive sports",
+      "description": "Bills expanding athletic opportunities and accommodations for people with disabilities, including Paralympic and adaptive recreation programs."
+    },
+    {
+      "name": "Professional sports and leagues",
+      "description": "Bills regulating professional sports leagues, franchises, broadcasting rights, antitrust treatment, and stadium issues."
+    },
+    {
+      "name": "Sports betting and gambling",
+      "description": "Bills regulating wagering on sporting events, fantasy sports, and gambling integrity."
+    },
+    {
+      "name": "Outdoor recreation and public lands access",
+      "description": "Bills promoting recreational use of public lands, trails, parks, and waterways for activities like hiking, camping, and boating."
+    },
+    {
+      "name": "Hunting and fishing",
+      "description": "Bills governing recreational hunting, sport fishing, licenses, and access to game and waterways for these activities."
+    },
+    {
+      "name": "Recreational boating and water sports",
+      "description": "Bills addressing recreational boating safety, watercraft regulation, and water-based recreation."
+    },
+    {
+      "name": "Hosting major sporting events",
+      "description": "Bills supporting the United States as a host for the Olympics, World Cup, or other major international competitions, including security and logistics."
+    },
+    {
+      "name": "Sports and physical fitness promotion",
+      "description": "Bills encouraging public physical activity, fitness initiatives, and healthy lifestyles through recreation."
+    },
+    {
+      "name": "Recreation facilities and infrastructure",
+      "description": "Bills funding or regulating parks, playgrounds, recreation centers, and other facilities for sports and leisure."
+    },
+    {
+      "name": "Athlete recognition and integrity",
+      "description": "Bills addressing honors, hall-of-fame matters, or fraud and corruption in sports organizations and competitions."
+    }
+  ],
+  "Animals": [
+    {
+      "name": "Animal cruelty and abuse",
+      "description": "Bills that create or strengthen penalties for cruelty, torture, neglect, or abandonment of animals, including bans on animal fighting and crush videos."
+    },
+    {
+      "name": "Endangered and threatened species",
+      "description": "Bills that protect at-risk wildlife species, designate critical habitat, or amend listing and recovery rules under endangered species protections."
+    },
+    {
+      "name": "Wildlife conservation and habitat",
+      "description": "Bills that conserve general wildlife populations, protect migratory birds, fund habitat restoration, or establish wildlife refuges and corridors."
+    },
+    {
+      "name": "Hunting, fishing, and trapping",
+      "description": "Bills that regulate or expand recreational and subsistence hunting, fishing, and trapping, including access to public lands for these activities."
+    },
+    {
+      "name": "Marine mammals and fisheries wildlife",
+      "description": "Bills protecting whales, dolphins, seals, sea turtles, and other marine animals, including bycatch reduction and marine wildlife rescue."
+    },
+    {
+      "name": "Wildlife trafficking and trade",
+      "description": "Bills that combat illegal trade in animals and animal parts such as ivory, and regulate the import, export, or sale of exotic and protected species."
+    },
+    {
+      "name": "Invasive and nuisance species",
+      "description": "Bills addressing control, eradication, or prevention of invasive animal species and management of predators or pests that threaten ecosystems or agriculture."
+    },
+    {
+      "name": "Pets and companion animals",
+      "description": "Bills concerning the welfare, sale, breeding, and adoption of dogs, cats, and other pets, including puppy mills and shelter standards."
+    },
+    {
+      "name": "Service and working animals",
+      "description": "Bills addressing service dogs, guide animals, police K-9s, and military working animals, including their protection, retirement, and access rights."
+    },
+    {
+      "name": "Livestock and farm animal welfare",
+      "description": "Bills setting humane standards for the raising, transport, and slaughter of cattle, poultry, hogs, and other farm animals."
+    },
+    {
+      "name": "Animal testing and research",
+      "description": "Bills regulating the use of animals in scientific, medical, and product testing, including efforts to reduce, replace, or phase out animal experiments."
+    },
+    {
+      "name": "Horses and equines",
+      "description": "Bills protecting wild and domestic horses and burros, banning horse soring or slaughter, and managing free-roaming herds on public lands."
+    },
+    {
+      "name": "Animal disease and veterinary health",
+      "description": "Bills addressing prevention and control of animal diseases, veterinary care access, and oversight of animal health and biosecurity."
+    },
+    {
+      "name": "Zoos, aquariums, and captive animals",
+      "description": "Bills regulating the keeping, display, and treatment of animals in zoos, aquariums, circuses, and other captive or entertainment settings."
+    }
+  ],
+  "Arts, Culture, Religion": [
+    {
+      "name": "Funding for the arts",
+      "description": "Bills supporting public arts grants, the National Endowment for the Arts, arts education programs, or financial backing for artists and cultural organizations."
+    },
+    {
+      "name": "Museums and cultural institutions",
+      "description": "Bills establishing, supporting, or governing museums, galleries, libraries, and other public cultural institutions including the Smithsonian."
+    },
+    {
+      "name": "Historic preservation",
+      "description": "Bills protecting historic sites, landmarks, monuments, and buildings of cultural or architectural significance."
+    },
+    {
+      "name": "Cultural heritage and artifacts",
+      "description": "Bills addressing the protection, repatriation, or trafficking of cultural artifacts, antiquities, and indigenous heritage items."
+    },
+    {
+      "name": "Religious freedom",
+      "description": "Bills protecting the free exercise of religion, accommodating religious practices, or addressing the role of religion in public life."
+    },
+    {
+      "name": "Protection from religious discrimination",
+      "description": "Bills combating discrimination, harassment, or hate crimes targeting individuals based on their religion."
+    },
+    {
+      "name": "Humanities and public broadcasting",
+      "description": "Bills supporting the National Endowment for the Humanities, public television and radio, and educational cultural programming."
+    },
+    {
+      "name": "Performing arts and music",
+      "description": "Bills addressing theater, dance, music, film, and other performing arts, including support for performers and venues."
+    },
+    {
+      "name": "Folklife and traditional culture",
+      "description": "Bills preserving folk traditions, crafts, languages, and the cultural practices of specific communities or ethnic groups."
+    },
+    {
+      "name": "Commemorations and national observances",
+      "description": "Bills designating cultural holidays, heritage months, and official recognitions of cultural or religious significance."
+    },
+    {
+      "name": "Arts and culture in education",
+      "description": "Bills integrating arts, music, and cultural studies into school curricula and supporting arts learning for students."
+    },
+    {
+      "name": "Cultural exchange and diplomacy",
+      "description": "Bills promoting international cultural exchange programs, artist exchanges, and the sharing of American culture abroad."
+    }
+  ],
+  "Social Sciences and History": [
+    {
+      "name": "Historic preservation",
+      "description": "Bills protecting, restoring, or designating historic sites, landmarks, buildings, and battlefields of national significance."
+    },
+    {
+      "name": "Museums and cultural institutions",
+      "description": "Bills establishing, funding, or governing national museums, galleries, and cultural centers and their collections."
+    },
+    {
+      "name": "National archives and records",
+      "description": "Bills concerning the preservation, management, and public access to federal records and historical documents."
+    },
+    {
+      "name": "Commemorations and anniversaries",
+      "description": "Bills recognizing historical events, eras, or movements through official commemorations, observances, or anniversary programs."
+    },
+    {
+      "name": "Social science research funding",
+      "description": "Bills supporting or directing federal research in economics, sociology, psychology, anthropology, and related disciplines."
+    },
+    {
+      "name": "Census and population data",
+      "description": "Bills governing the conduct of the decennial census, demographic surveys, and collection of population statistics."
+    },
+    {
+      "name": "Genealogy and ancestry records",
+      "description": "Bills addressing access to records used to trace family history, ancestry, and lineage."
+    },
+    {
+      "name": "Historical documentation of underrepresented groups",
+      "description": "Bills directing the study, documentation, or preservation of the history of minority, Indigenous, and other underrepresented communities."
+    },
+    {
+      "name": "Truth and reconciliation efforts",
+      "description": "Bills establishing commissions or studies to examine past injustices such as slavery, segregation, or government wrongdoing."
+    },
+    {
+      "name": "Humanities and arts heritage programs",
+      "description": "Bills supporting the humanities, folklore, oral history, and preservation of cultural heritage and traditions."
+    },
+    {
+      "name": "Public history education and access",
+      "description": "Bills promoting public understanding of history through educational programs, digitization, and interpretive initiatives."
+    },
+    {
+      "name": "Anthropology and cultural artifacts",
+      "description": "Bills addressing the study, repatriation, and protection of cultural artifacts, antiquities, and human remains."
+    }
+  ],
+  "Private Legislation": [
+    {
+      "name": "Individual immigration relief",
+      "description": "Bills granting permanent residence, citizenship, or visa relief to a specifically named immigrant or family facing deportation or barred by standard immigration rules."
+    },
+    {
+      "name": "Naturalization for named individuals",
+      "description": "Bills conferring U.S. citizenship or restoring lost citizenship to a specific named person outside the normal naturalization process."
+    },
+    {
+      "name": "Personal injury and damage claims against the government",
+      "description": "Bills authorizing payment to a named individual to compensate for injury, death, or property damage caused by federal agencies or employees."
+    },
+    {
+      "name": "Military pay and benefits corrections",
+      "description": "Bills adjusting back pay, allowances, or correcting records for a specific named service member or their survivors."
+    },
+    {
+      "name": "Veterans' and survivors' benefit relief",
+      "description": "Bills granting or restoring pensions, disability benefits, or survivor payments to a particular named veteran or beneficiary denied under general law."
+    },
+    {
+      "name": "Federal employee pay and benefit relief",
+      "description": "Bills resolving claims for back pay, retirement credit, or benefits owed to a specific named federal worker."
+    },
+    {
+      "name": "Tax and debt relief for individuals",
+      "description": "Bills waiving, refunding, or forgiving a specific tax liability, penalty, or debt owed by a named person or entity to the United States."
+    },
+    {
+      "name": "Land conveyances to named parties",
+      "description": "Bills transferring, selling, or quieting title to specific parcels of federal land to a named individual, family, or private organization."
+    },
+    {
+      "name": "Medal and honor awards to named persons",
+      "description": "Bills authorizing a specific medal, commission, or formal recognition for a named individual for service or heroism."
+    },
+    {
+      "name": "Waivers of legal restrictions for individuals",
+      "description": "Bills exempting a named person or organization from a specific statutory eligibility bar, residency requirement, or other legal restriction."
+    },
+    {
+      "name": "Relief for businesses and organizations",
+      "description": "Bills settling claims, granting payments, or providing legal relief to a specifically named company, nonprofit, or institution."
+    }
+  ]
+}

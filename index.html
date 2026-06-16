@@ -13,27 +13,6 @@
       padding: 2rem 1.5rem 5rem;
     }
 
-    .step-nav {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 2rem;
-    }
-    .step-dot {
-      height: 5px;
-      flex: 1;
-      background: var(--gray-300);
-      border-radius: 100px;
-      transition: background 0.4s;
-    }
-    .step-dot.done  { background: var(--coral); }
-    .step-dot.active { background: var(--navy); }
-
-    .step-panel {
-      display: none;
-      animation: fadeUp 0.4s ease both;
-    }
-    .step-panel.active { display: block; }
-
     .identity-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -72,18 +51,88 @@
       color: var(--navy);
     }
 
-    .policy-hint {
-      font-size: 0.8rem;
-      color: var(--gray-500);
-      margin-bottom: 1rem;
-      font-style: italic;
-    }
-
     .nav-actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 2rem;
+    }
+
+    /* Free-form interests */
+    .about-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 0.9rem 1rem;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color var(--transition);
+    }
+    .about-textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 0.5rem;
+    }
+
+    .interest-list { display: grid; gap: 0.75rem; }
+    .interest-card {
+      border: 1.5px solid var(--gray-300);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      background: var(--gray-100, #f7f7f8);
+    }
+    .interest-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .interest-head-right { display: flex; align-items: center; gap: 0.5rem; }
+    .interest-area { font-weight: 600; color: var(--navy); }
+    .interest-sub  { font-size: 0.88rem; color: var(--gray-600, #555); margin-top: 0.15rem; }
+    .interest-why  { font-size: 0.82rem; color: var(--gray-500); margin-top: 0.4rem; font-style: italic; }
+    .stance {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.18rem 0.6rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .stance-for     { background: #e6f4ea; color: #1e7e34; }
+    .stance-against { background: #fdeaea; color: #b02a2a; }
+    .interest-remove {
+      border: none;
+      background: none;
+      color: var(--gray-500);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0.2rem;
+      border-radius: 6px;
+      transition: all var(--transition);
+    }
+    .interest-remove:hover { color: #b02a2a; background: #fdeaea; }
+
+    .interests-editor { margin-top: 1.5rem; }
+    .view-section { margin-bottom: 1.75rem; }
+    .view-section h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gray-500);
+      margin-bottom: 0.5rem;
+    }
+    .view-about {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--gray-700, #333);
     }
   </style>
 </head>
@@ -99,119 +148,109 @@
 
 <div class="page-hero">
   <div class="container">
-    <span class="step-badge">Getting started</span>
-    <h1>Tell us about yourself</h1>
-    <p>We'll use this to connect you with the right representatives and the bills that matter to you.</p>
-    <div class="progress-bar-wrap">
-      <div class="progress-bar-fill" id="progressFill" style="width:33%"></div>
-    </div>
+    <span class="step-badge">Your profile</span>
+    <h1 id="heroTitle">Tell us about yourself</h1>
+    <p id="heroSubtitle">We'll use this to connect you with the right representatives and the bills that matter to you.</p>
   </div>
 </div>
 
-<div class="onboarding-layout">
-
-  <!-- Step indicators -->
-  <div class="step-nav">
-    <div class="step-dot active" id="dot-0"></div>
-    <div class="step-dot" id="dot-1"></div>
-    <div class="step-dot" id="dot-2"></div>
-  </div>
-
-  <!-- ── STEP 1: Identity ── -->
-  <div class="step-panel active" id="step-0">
-    <div class="card fade-up">
-      <div class="card-header">
-        <div class="card-icon">🪪</div>
-        <div>
-          <h2>Your Profile</h2>
-          <p>Basic demographic info helps us contextualize your voice</p>
-        </div>
+<!-- ── VIEW MODE: read-only profile (shown once completed) ── -->
+<div class="onboarding-layout" id="profileView" style="display:none">
+  <div class="card fade-up">
+    <div class="card-header">
+      <div class="card-icon">🪪</div>
+      <div>
+        <h2>Your Profile</h2>
+        <p>Here's what we have on file. Click Edit to make changes.</p>
       </div>
+    </div>
+    <div id="viewContent"></div>
+  </div>
+  <div class="nav-actions">
+    <a href="dashboard.html" class="btn btn-outline">← Dashboard</a>
+    <button class="btn btn-primary" onclick="enterEdit()">Edit Profile</button>
+  </div>
+</div>
 
-      <div class="identity-grid">
-        <div class="form-group">
-          <label for="age">Age</label>
-          <input type="number" id="age" min="18" max="120" placeholder="e.g. 34">
-        </div>
+<!-- ── EDIT MODE: single-page form ── -->
+<div class="onboarding-layout" id="profileEdit">
 
-        <div class="form-group">
-          <label for="state">State of Residence</label>
-          <select id="state">
-            <option value="">Select your state…</option>
-          </select>
-        </div>
+  <!-- Identity -->
+  <div class="card fade-up">
+    <div class="card-header">
+      <div class="card-icon">🪪</div>
+      <div>
+        <h2>About You</h2>
+        <p>Basic demographic info helps us contextualize your voice</p>
+      </div>
+    </div>
+
+    <div class="identity-grid">
+      <div class="form-group">
+        <label for="age">Age</label>
+        <input type="number" id="age" min="18" max="120" placeholder="e.g. 34">
       </div>
 
       <div class="form-group">
-        <label>Race / Ethnicity</label>
-        <div class="radio-group" id="raceGroup">
-          <label class="radio-option"><input type="radio" name="race" value="White"> White</label>
-          <label class="radio-option"><input type="radio" name="race" value="Black or African American"> Black / African American</label>
-          <label class="radio-option"><input type="radio" name="race" value="Hispanic or Latino"> Hispanic / Latino</label>
-          <label class="radio-option"><input type="radio" name="race" value="Asian"> Asian</label>
-          <label class="radio-option"><input type="radio" name="race" value="Native American"> Native American</label>
-          <label class="radio-option"><input type="radio" name="race" value="Pacific Islander"> Pacific Islander</label>
-          <label class="radio-option"><input type="radio" name="race" value="Multiracial"> Multiracial</label>
-          <label class="radio-option"><input type="radio" name="race" value="Prefer not to say"> Prefer not to say</label>
-        </div>
-      </div>
-
-      <div class="form-group mt-2">
-        <label>Gender</label>
-        <div class="radio-group" id="genderGroup">
-          <label class="radio-option"><input type="radio" name="gender" value="Man"> Man</label>
-          <label class="radio-option"><input type="radio" name="gender" value="Woman"> Woman</label>
-          <label class="radio-option"><input type="radio" name="gender" value="Non-binary"> Non-binary</label>
-          <label class="radio-option"><input type="radio" name="gender" value="Prefer to self-describe"> Self-describe</label>
-          <label class="radio-option"><input type="radio" name="gender" value="Prefer not to say"> Prefer not to say</label>
-        </div>
+        <label for="zip">ZIP Code</label>
+        <input type="text" id="zip" inputmode="numeric" maxlength="5"
+               pattern="\d{5}" placeholder="e.g. 94704" autocomplete="postal-code">
+        <p class="field-hint" style="margin-top:0.4rem">
+          We use this to find your two senators and your House representative.
+        </p>
       </div>
     </div>
 
-    <div class="nav-actions">
-      <span class="text-muted">Step 1 of 3</span>
-      <button class="btn btn-primary" onclick="nextStep(1)">Next: Policy Areas →</button>
+    <div class="form-group">
+      <label>Race / Ethnicity</label>
+      <div class="radio-group" id="raceGroup">
+        <label class="radio-option"><input type="radio" name="race" value="White"> White</label>
+        <label class="radio-option"><input type="radio" name="race" value="Black or African American"> Black / African American</label>
+        <label class="radio-option"><input type="radio" name="race" value="Hispanic or Latino"> Hispanic / Latino</label>
+        <label class="radio-option"><input type="radio" name="race" value="Asian"> Asian</label>
+        <label class="radio-option"><input type="radio" name="race" value="Native American"> Native American</label>
+        <label class="radio-option"><input type="radio" name="race" value="Pacific Islander"> Pacific Islander</label>
+        <label class="radio-option"><input type="radio" name="race" value="Multiracial"> Multiracial</label>
+        <label class="radio-option"><input type="radio" name="race" value="Prefer not to say"> Prefer not to say</label>
+      </div>
+    </div>
+
+    <div class="form-group mt-2">
+      <label>Gender</label>
+      <div class="radio-group" id="genderGroup">
+        <label class="radio-option"><input type="radio" name="gender" value="Man"> Man</label>
+        <label class="radio-option"><input type="radio" name="gender" value="Woman"> Woman</label>
+        <label class="radio-option"><input type="radio" name="gender" value="Non-binary"> Non-binary</label>
+        <label class="radio-option"><input type="radio" name="gender" value="Prefer to self-describe"> Self-describe</label>
+        <label class="radio-option"><input type="radio" name="gender" value="Prefer not to say"> Prefer not to say</label>
+      </div>
     </div>
   </div>
 
-  <!-- ── STEP 2: Policy Areas ── -->
-  <div class="step-panel" id="step-1">
-    <div class="card fade-up">
-      <div class="card-header">
-        <div class="card-icon">🗳️</div>
-        <div>
-          <h2>What Policy Areas Do You Care About?</h2>
-          <p>Select all that apply — we'll prioritize bills in these areas</p>
-        </div>
+  <!-- Interests (free-form) -->
+  <div class="card fade-up mt-2">
+    <div class="card-header">
+      <div class="card-icon">🗳️</div>
+      <div>
+        <h2>What Do You Care About?</h2>
+        <p>Tell us, in your own words, about the issues, policies, and causes that matter to you</p>
       </div>
-
-      <p class="policy-hint">Ranked by current legislative activity in the 119th Congress</p>
-      <div class="policy-grid" id="policyGrid"></div>
     </div>
 
-    <div class="nav-actions">
-      <button class="btn btn-outline" onclick="nextStep(0)">← Back</button>
-      <button class="btn btn-primary" onclick="nextStep(2)">Next: Review →</button>
+    <div class="form-group">
+      <textarea id="aboutMe" class="about-textarea"
+        placeholder="e.g. I'm worried about the cost of healthcare and prescription drugs. I want stronger action on climate change and clean energy, and I think we should expand background checks for firearms…"></textarea>
+      <p class="field-hint">When you save, we'll read this and pull out the policy areas you care about.</p>
     </div>
+
+    <!-- Previously detected issues (only shown when editing an analyzed profile).
+         Editable: remove any you don't want. Changing the text above re-analyzes on save. -->
+    <div class="interests-editor" id="interestsEditor"></div>
   </div>
 
-  <!-- ── STEP 3: Review ── -->
-  <div class="step-panel" id="step-2">
-    <div class="card fade-up">
-      <div class="card-header">
-        <div class="card-icon">✅</div>
-        <div>
-          <h2>Review Your Profile</h2>
-          <p>Confirm before we find your representatives</p>
-        </div>
-      </div>
-      <div id="reviewContent" style="line-height: 2;"></div>
-    </div>
-
-    <div class="nav-actions">
-      <button class="btn btn-outline" onclick="nextStep(1)">← Edit</button>
-      <button class="btn btn-coral btn-lg" onclick="saveAndGo()">Save & See My Reps →</button>
-    </div>
+  <div class="nav-actions">
+    <span class="text-muted" id="saveStatus"></span>
+    <button class="btn btn-coral btn-lg" id="saveBtn" onclick="saveAndGo()">Save &amp; See My Reps →</button>
   </div>
 
 </div>
@@ -220,92 +259,178 @@
 
 <script src="app.js"></script>
 <script>
-  let currentStep = 0;
-  const totalSteps = 3;
-  const progressPcts = ['33%', '66%', '100%'];
+  // Detected interests for the current edit session, and the text they reflect.
+  // If the description changes before save, we re-analyze; if only the chips
+  // were edited (text unchanged), we keep the user's curated list.
+  let interests = [];
+  let analyzedText = null;
 
-  // Init
-  populateStateSelect('state');
-  buildPolicyGrid('policyGrid', loadProfile().policyAreas || []);
+  // ── Init: view if a completed profile exists, else the edit form ──
   wireRadioGroups();
-  prefillFromProfile();
 
+  (async () => {
+    const profile = await fetchProfile();
+    if (profile && profile.completed) {
+      renderView(profile);
+      showView();
+    } else {
+      prefillFromProfile(profile || {});
+      showEdit();
+    }
+  })();
+
+  function showView() {
+    document.getElementById('profileView').style.display = 'block';
+    document.getElementById('profileEdit').style.display = 'none';
+    document.getElementById('heroTitle').textContent = 'Your profile';
+    document.getElementById('heroSubtitle').textContent =
+      'Review what we have on file, or edit it anytime.';
+  }
+  function showEdit() {
+    document.getElementById('profileView').style.display = 'none';
+    document.getElementById('profileEdit').style.display = 'block';
+  }
+
+  function enterEdit() {
+    prefillFromProfile(loadProfile());
+    showEdit();
+    document.getElementById('heroTitle').textContent = 'Edit your profile';
+    document.getElementById('heroSubtitle').textContent =
+      'Update your details, rewrite your description, or remove any issues we found.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Read-only view ──
+  function renderView(profile) {
+    const row = (label, value) =>
+      `<div><strong style="color:var(--navy)">${label}:</strong> ${value || '—'}</div>`;
+    document.getElementById('viewContent').innerHTML = `
+      <div class="view-section">
+        <h3>About you</h3>
+        <div style="display:grid;gap:0.5rem">
+          ${row('Age', profile.age)}
+          ${row('ZIP Code', profile.zip)}
+          ${row('Race / Ethnicity', profile.race)}
+          ${row('Gender', profile.gender)}
+        </div>
+      </div>
+      <div class="view-section">
+        <h3>In your words</h3>
+        <div class="view-about">${profile.aboutMe ? escapeHtml(profile.aboutMe) : '—'}</div>
+      </div>
+      <div class="view-section">
+        <h3>Issues we found (${(profile.interests || []).length})</h3>
+        ${interestsHtml(profile.interests || [])}
+      </div>
+    `;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, char => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
+    ));
+  }
+
+  // ── Edit form ──
   function wireRadioGroups() {
     document.querySelectorAll('.radio-option').forEach(label => {
       label.addEventListener('click', () => {
         const name = label.querySelector('input').name;
         document.querySelectorAll(`.radio-option input[name="${name}"]`)
-          .forEach(r => r.closest('.radio-option').classList.remove('selected'));
+          .forEach(input => input.closest('.radio-option').classList.remove('selected'));
         label.classList.add('selected');
         label.querySelector('input').checked = true;
       });
     });
   }
 
-  function prefillFromProfile() {
-    const p = loadProfile();
-    if (p.age)   document.getElementById('age').value = p.age;
-    if (p.state) document.getElementById('state').value = p.state;
-    if (p.race) {
-      const r = document.querySelector(`.radio-option input[value="${p.race}"]`);
-      if (r) r.closest('.radio-option').classList.add('selected');
+  function prefillFromProfile(profile) {
+    profile = profile || {};
+    document.getElementById('age').value = profile.age || '';
+    document.getElementById('zip').value = profile.zip || '';
+    document.querySelectorAll('.radio-option').forEach(option => option.classList.remove('selected'));
+    if (profile.race) {
+      const raceInput = document.querySelector(`.radio-option input[value="${profile.race}"]`);
+      if (raceInput) { raceInput.closest('.radio-option').classList.add('selected'); raceInput.checked = true; }
     }
-    if (p.gender) {
-      const g = document.querySelector(`.radio-option input[value="${p.gender}"]`);
-      if (g) g.closest('.radio-option').classList.add('selected');
+    if (profile.gender) {
+      const genderInput = document.querySelector(`.radio-option input[value="${profile.gender}"]`);
+      if (genderInput) { genderInput.closest('.radio-option').classList.add('selected'); genderInput.checked = true; }
     }
+    document.getElementById('aboutMe').value = profile.aboutMe || '';
+    interests = profile.interests || [];
+    // analyzedText reflects the text these interests came from. Null means
+    // "not analyzed yet", so saving will analyze.
+    analyzedText = profile.interests ? (profile.aboutMe || '') : null;
+    renderInterestsEditor();
   }
 
-  function nextStep(target) {
-    // Capture policy selections before hiding step-1
-    if (currentStep === 1 && target === 2) {
-      window._cachedPolicies = Array.from(document.querySelectorAll('#policyGrid .policy-chip.selected'))
-        .map(c => c.dataset.value);
-    }
-    document.getElementById(`step-${currentStep}`).classList.remove('active');
-    document.getElementById(`dot-${currentStep}`).classList.remove('active');
-    document.getElementById(`dot-${currentStep}`).classList.add('done');
-    currentStep = target;
-    document.getElementById(`step-${currentStep}`).classList.add('active');
-    document.getElementById(`dot-${currentStep}`).classList.add('active');
-    document.getElementById('progressFill').style.width = progressPcts[target];
-    if (target === 2) buildReview();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function buildReview() {
-    const age    = document.getElementById('age').value;
-    const state  = document.getElementById('state').value;
-    const race   = document.querySelector('input[name="race"]:checked')?.value || '—';
-    const gender = document.querySelector('input[name="gender"]:checked')?.value || '—';
-    // const areas  = getSelectedPolicies('policyGrid');
-    const areas = window._cachedPolicies || getSelectedPolicies('policyGrid');
-
-    document.getElementById('reviewContent').innerHTML = `
-      <div style="display:grid;gap:0.75rem">
-        <div><strong style="color:var(--navy)">Age:</strong> ${age || '—'}</div>
-        <div><strong style="color:var(--navy)">State:</strong> ${state || '—'}</div>
-        <div><strong style="color:var(--navy)">Race / Ethnicity:</strong> ${race}</div>
-        <div><strong style="color:var(--navy)">Gender:</strong> ${gender}</div>
-        <div><strong style="color:var(--navy)">Policy Areas (${areas.length}):</strong><br>
-          <span style="color:var(--gray-500);font-size:0.88rem">${areas.length ? areas.join(' · ') : 'None selected'}</span>
-        </div>
+  // Removable list of detected issues, shown only when there are some.
+  function renderInterestsEditor() {
+    const editor = document.getElementById('interestsEditor');
+    if (!interests.length) { editor.innerHTML = ''; return; }
+    editor.innerHTML = `
+      <div class="view-section" style="margin-bottom:0.5rem">
+        <h3>Issues we found (${interests.length})</h3>
+        <p class="field-hint" style="margin-top:0">Remove any that don't fit. Rewrite your description above to re-detect.</p>
       </div>
+      ${interestsHtml(interests, { removable: true })}
     `;
   }
 
-  function saveAndGo() {
-    const profile = {
-      age:         document.getElementById('age').value,
-      state:       document.getElementById('state').value,
-      race:        document.querySelector('input[name="race"]:checked')?.value || '',
-      gender:      document.querySelector('input[name="gender"]:checked')?.value || '',
-      // policyAreas: getSelectedPolicies('policyGrid'),
-      policyAreas: window._cachedPolicies || getSelectedPolicies('policyGrid'),
-    };
-    saveProfile(profile);
-    showToast('Profile saved! Loading your dashboard…');
-    setTimeout(() => window.location.href = 'dashboard.html', 1200);
+  // Called from the × buttons rendered by interestsHtml(..., {removable:true}).
+  function removeInterest(index) {
+    interests.splice(index, 1);
+    renderInterestsEditor();
+  }
+
+  // ── Save: analyze the description (if it changed), then persist ──
+  async function saveAndGo() {
+    const btn = document.getElementById('saveBtn');
+    const status = document.getElementById('saveStatus');
+    const aboutMe = document.getElementById('aboutMe').value.trim();
+    const zip = document.getElementById('zip').value.trim();
+
+    if (!/^\d{5}$/.test(zip)) {
+      showToast('⚠️ Please enter a valid 5-digit ZIP code.');
+      document.getElementById('zip').focus();
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      // Re-analyze only when the description changed since it was last analyzed.
+      if (aboutMe && aboutMe !== analyzedText) {
+        status.textContent = 'Analyzing your description…';
+        interests = await extractInterests(aboutMe);
+        analyzedText = aboutMe;
+        renderInterestsEditor();
+      } else if (!aboutMe) {
+        interests = [];
+        analyzedText = null;
+      }
+
+      const profile = {
+        age:         document.getElementById('age').value,
+        zip,
+        race:        document.querySelector('input[name="race"]:checked')?.value || '',
+        gender:      document.querySelector('input[name="gender"]:checked')?.value || '',
+        aboutMe,
+        interests,
+        // Derived for the dashboard's bill filtering — unique policy areas.
+        policyAreas: [...new Set(interests.map(interest => interest.policyArea))],
+        completed:   true,
+      };
+
+      status.textContent = 'Saving…';
+      await saveProfile(profile);
+      showToast('Profile saved! Loading your dashboard…');
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+    } catch (err) {
+      status.textContent = '';
+      showToast(`⚠️ ${err.message}`);
+      btn.disabled = false;
+    }
   }
 </script>
 </body>
