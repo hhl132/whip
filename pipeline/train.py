@@ -7,7 +7,7 @@ Reads data/MVP_vote_data.csv and saves three artifacts to data/:
   model_meta.json      — version, feature list, label classes, fallback defaults
 
 Run from project root:
-    python pipeline/train_v1.py
+    python pipeline/train.py
 """
 
 from __future__ import annotations
