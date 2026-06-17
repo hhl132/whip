@@ -142,7 +142,7 @@ def run(data_dir: Path = None) -> None:
     (data_dir / "member_features.json").write_text(json.dumps(member_features, indent=2))
     (data_dir / "model_meta.json").write_text(json.dumps(model_meta, indent=2))
 
-    print(f"\nSaved model.pkl, member_features.json, model_meta.json → {data_dir}")
+    print(f"\nSaved model.pkl, member_features.json, model_meta.json -> {data_dir}")
     print(f"Members extracted: {len(member_features)}")
 
 
