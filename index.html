@@ -402,7 +402,12 @@
       // Re-analyze only when the description changed since it was last analyzed.
       if (aboutMe && aboutMe !== analyzedText) {
         status.textContent = 'Analyzing your description…';
-        interests = await extractInterests(aboutMe);
+        try {
+          interests = await extractInterests(aboutMe);
+        } catch {
+          interests = [];
+          showToast('⚠️ Could not auto-detect interests (AI unavailable). Your profile will still be saved.');
+        }
         analyzedText = aboutMe;
         renderInterestsEditor();
       } else if (!aboutMe) {

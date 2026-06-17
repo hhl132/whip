@@ -386,14 +386,15 @@ let billsToShow = MOCK_BILLS;
 (async () => {
   profile = await fetchProfile();
   areas   = profile.policyAreas || [];
-  hasProfile = !!(profile.completed && (profile.interests || []).length);
+  hasProfile = !!profile.completed;
 
   await loadReps(profile.zip);
 
   // Classify each bill, then keep only those whose sub-issue the user cares
   // about (policy areas alone are too broad). With no profile, show everything.
   await classifyBills(MOCK_BILLS);
-  billsToShow = hasProfile
+  const hasInterests = (profile.interests || []).length > 0;
+  billsToShow = (hasProfile && hasInterests)
     ? MOCK_BILLS.filter(bill => userCaresAbout(bill))
     : MOCK_BILLS;
   document.getElementById('statBills').textContent = billsToShow.length;

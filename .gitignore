@@ -19,3 +19,8 @@ npm-debug.log*
 # Python caches
 __pycache__/
 *.pyc
+
+
+# other
+local/
+docs/superpowers/
