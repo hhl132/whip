@@ -516,6 +516,32 @@ app.post('/api/summarize', async (req, res) => {
 });
 
 // ─────────────────────────────────────────────
+//  ROUTE: POST /api/predict
+//  Proxies to the Python prediction service.
+//  Returns { predictions: [{bioguideId, vote, probability}] }
+// ─────────────────────────────────────────────
+app.post('/api/predict', async (req, res) => {
+  try {
+    const response = await fetch(`${EXTRACTOR_URL}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      return res.status(response.status).json(err);
+    }
+    res.json(await response.json());
+  } catch (err) {
+    console.error('/api/predict error:', err.message);
+    res.status(502).json({
+      error: 'Could not reach the prediction service. Is it running on port 8000?',
+      detail: err.message,
+    });
+  }
+});
+
+// ─────────────────────────────────────────────
 //  ROUTE 7: GET/POST/DELETE /api/profile
 //  Persist the user's profile to a JSON file on disk (demo store).
 // ─────────────────────────────────────────────
@@ -578,7 +604,7 @@ Promise.all([loadReferenceData(), loadLegislatorCache()]).then(() => {
     console.log(`
   ┌─────────────────────────────────────┐
   │   Whip server running               │
-  │   Local:  http://localhost:${PORT}      │
+  │   Local:  http://localhost:${PORT}     │
   └─────────────────────────────────────┘
     `);
     if (!CONGRESS_API_KEY) {

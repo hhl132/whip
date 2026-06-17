@@ -317,19 +317,47 @@ const MOCK_BILLS = [
   { id: "S.998", title: "Federal Workforce Protection Act", summary: "Strengthens civil service protections for federal employees.", policyArea: "Labor and Employment", subissue: "Federal workforce and government employees", date: "Jun 24, 2026" },
 ];
 
-// ── Dummy vote-prediction data ──
-// Placeholder for the vote-prediction model: one { bill, legislator, position }
-// row per rep per bill. Swap buildPredictions() for the real model later.
+// ── Vote predictions ──
+// fetchPredictions calls /api/predict per bill and maps results to the
+// {bill, legislator, position} shape the rest of the dashboard consumes.
+// Falls back to [] if the service is down — no UI breakage.
 let predictions = [];
 
-function buildPredictions(bills, legislators) {
+async function fetchPredictions(bills, legislators) {
+  if (!legislators.length) return [];
   const rows = [];
-  bills.forEach((bill, billIndex) => {
-    legislators.forEach((legislator, legislatorIndex) => {
-      const position = (billIndex + legislatorIndex) % 3 === 0 ? 'against' : 'for';
-      rows.push({ bill: bill.id, legislator: legislator.bioguideId, position });
-    });
-  });
+  await Promise.all(bills.map(async (bill) => {
+    try {
+      const resp = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bill: {
+            policyArea:  bill.policyArea,
+            billType:    bill.type,
+            wordCount:   billText(bill).split(/\s+/).length,
+            sponsorParty: null,
+          },
+          members: legislators.map(m => ({
+            bioguideId: m.bioguideId,
+            icpsr:      m.icpsr ? String(m.icpsr) : null,
+            party:      m.party,
+          })),
+        }),
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      for (const pred of (data.predictions || [])) {
+        rows.push({
+          bill:       bill.id,
+          legislator: pred.bioguideId,
+          position:   pred.vote === 'yea' ? 'for' : 'against',
+        });
+      }
+    } catch {
+      // prediction service unavailable — skip this bill silently
+    }
+  }));
   return rows;
 }
 
@@ -372,7 +400,7 @@ let billsToShow = MOCK_BILLS;
   document.getElementById('statAreas').textContent = areas.length || '—';
 
   // Predictions need the user's actual legislators, so build them post-load.
-  predictions = buildPredictions(billsToShow, reps);
+  predictions = await fetchPredictions(billsToShow, reps);
 
   renderUpcomingBills();
   summarizeVisibleBills();
@@ -504,9 +532,14 @@ function summarizeVisibleBills() {
   billsToShow.forEach(async (bill) => {
     const summaryNode = document.getElementById('summary-' + billSlug(bill.id));
     if (!summaryNode) return;
+    const cacheKey = 'whip_billsummary_' + billSlug(bill.id) + '_' + (userPositionForBill(bill) || 'none');
     try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) { summaryNode.textContent = cached; summaryNode.classList.remove('loading'); return; }
       const result = await summarizeBill(billText(bill), bill.policyArea, userPositionForBill(bill));
-      summaryNode.textContent = result.summary || bill.summary;
+      const summary = result.summary || bill.summary;
+      summaryNode.textContent = summary;
+      localStorage.setItem(cacheKey, summary);
     } catch (err) {
       console.warn(`Could not summarize ${bill.id}:`, err.message);
     } finally {
