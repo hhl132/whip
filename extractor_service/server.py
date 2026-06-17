@@ -19,6 +19,7 @@ from typing import Literal, Optional
 import anthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+import inference as _inference_module
 from pydantic import BaseModel
 
 MODEL = "claude-opus-4-8"
@@ -267,6 +268,50 @@ def summarize(req: SummarizeRequest) -> SummarizeResponse:
         relevant=result.relevant,
         summary=result.summary,
     )
+
+
+# ── Vote prediction ────────────────────────────────────────────────────────
+
+class PredictBill(BaseModel):
+    policyArea: str
+    billType: Optional[str] = None
+    wordCount: Optional[int] = None
+    sponsorParty: Optional[str] = None
+    sponsorAge: Optional[float] = None
+    sponsorGender: Optional[str] = None
+
+
+class PredictMember(BaseModel):
+    bioguideId: str
+    icpsr: Optional[str] = None
+    party: Optional[str] = None
+
+
+class PredictionResult(BaseModel):
+    bioguideId: str
+    vote: str
+    probability: float
+
+
+class PredictRequest(BaseModel):
+    bill: PredictBill
+    members: list[PredictMember]
+
+
+class PredictResponse(BaseModel):
+    predictions: list[PredictionResult]
+
+
+@app.post("/predict", response_model=PredictResponse)
+def predict_votes(req: PredictRequest) -> PredictResponse:
+    try:
+        results = _inference_module.predict(
+            bill=req.bill.model_dump(),
+            members=[m.model_dump() for m in req.members],
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return PredictResponse(predictions=[PredictionResult(**r) for r in results])
 
 
 if __name__ == "__main__":
