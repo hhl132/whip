@@ -5,6 +5,8 @@ classify a bill's policy area and sub-issue, and summarize a bill. Carries its
 own copy of the taxonomy (data/expanded_policy_areas.json) so it runs without
 the research codebase. Reads ANTHROPIC_API_KEY from the app's .env one dir up.
 
+LLM calls are routed through llm.py — swap the provider there, not here.
+
     python server.py          # or: uvicorn server:app --port 8000
 """
 
@@ -16,13 +18,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Optional
 
-import anthropic
+import llm as _llm
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 import inference as _inference_module
 from pydantic import BaseModel
-
-MODEL = "claude-opus-4-8"
 
 HERE = Path(__file__).resolve().parent
 TAXONOMY_PATH = HERE / "data" / "expanded_policy_areas.json"
@@ -83,16 +83,13 @@ A person often cares about several distinct things. Return one entry per genuine
 def extract_policy_areas(text: str) -> list[PolicyAreaExtraction]:
     """Pull every distinct policy-area interest (+ stance) from citizen free text."""
     taxonomy = load_taxonomy()
-    client = anthropic.Anthropic()
-    response = client.messages.parse(
-        model=MODEL,
+    result = _llm.parse_structured(
+        system_prompt=_system_prompt(taxonomy),
+        user_message=f"Citizen's description:\n{text}",
+        output_type=PolicyAreaExtractions,
         max_tokens=8000,
-        thinking={"type": "adaptive"},
-        system=_system_prompt(taxonomy),
-        messages=[{"role": "user", "content": f"Citizen's description:\n{text}"}],
-        output_format=PolicyAreaExtractions,
     )
-    return response.parsed_output.interests
+    return result.interests
 
 
 # ── Bill classification ──
@@ -120,19 +117,16 @@ Pick the one policy area and the one sub-issue that best capture the bill's prim
 - Only return "" for `subissue` if no sub-issue under the chosen area is a reasonable fit."""
 
 
+@lru_cache(maxsize=256)
 def classify_bill(text: str) -> BillClassification:
     """Determine the single policy area + sub-issue a bill belongs to."""
     taxonomy = load_taxonomy()
-    client = anthropic.Anthropic()
-    response = client.messages.parse(
-        model=MODEL,
+    return _llm.parse_structured(
+        system_prompt=_classifier_system_prompt(taxonomy),
+        user_message=f"Bill:\n{text}",
+        output_type=BillClassification,
         max_tokens=4000,
-        thinking={"type": "adaptive"},
-        system=_classifier_system_prompt(taxonomy),
-        messages=[{"role": "user", "content": f"Bill:\n{text}"}],
-        output_format=BillClassification,
     )
-    return response.parsed_output
 
 
 # ── Summarization ──
@@ -163,23 +157,20 @@ Write the way you'd explain it to a friend at dinner, not the way a policy memo 
 Echo the policy_area and position fields back exactly as provided in the user message."""
 
 
+@lru_cache(maxsize=256)
 def summarize_bill(bill_text: str, policy_area: str, position: Position) -> BillSummary:
     """Summarize a bill through the lens of a policy area and the citizen's stance."""
-    client = anthropic.Anthropic()
     user_message = (
         f"Policy area: {policy_area}\n"
         f"Position: {position}\n\n"
         f"Bill text:\n{bill_text[:MAX_BILL_CHARS]}"
     )
-    response = client.messages.parse(
-        model=MODEL,
+    return _llm.parse_structured(
+        system_prompt=SUMMARIZER_SYSTEM_PROMPT,
+        user_message=user_message,
+        output_type=BillSummary,
         max_tokens=16000,
-        thinking={"type": "adaptive"},
-        system=SUMMARIZER_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_message}],
-        output_format=BillSummary,
     )
-    return response.parsed_output
 
 
 # ── HTTP API ──
@@ -201,13 +192,20 @@ class ExtractResponse(BaseModel):
     interests: list[Interest]
 
 
+def _require_api_key() -> None:
+    """Raise 503 immediately if no LLM API key is configured."""
+    if not _llm.has_api_key():
+        raise HTTPException(status_code=503, detail="LLM API key not configured")
+
+
 @app.get("/health")
 def health() -> dict:
-    return {"ok": True, "hasApiKey": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    return {"ok": True, "hasApiKey": _llm.has_api_key()}
 
 
 @app.post("/extract", response_model=ExtractResponse)
 def extract(req: ExtractRequest) -> ExtractResponse:
+    _require_api_key()
     text = (req.text or "").strip()
     if not text:
         return ExtractResponse(interests=[])
@@ -236,6 +234,7 @@ class ClassifyResponse(BaseModel):
 
 @app.post("/classify", response_model=ClassifyResponse)
 def classify(req: ClassifyRequest) -> ClassifyResponse:
+    _require_api_key()
     text = (req.text or "").strip()
     if not text:
         raise HTTPException(status_code=422, detail="Bill text is empty")
@@ -258,6 +257,7 @@ class SummarizeResponse(BaseModel):
 
 @app.post("/summarize", response_model=SummarizeResponse)
 def summarize(req: SummarizeRequest) -> SummarizeResponse:
+    _require_api_key()
     text = (req.text or "").strip()
     if not text:
         raise HTTPException(status_code=422, detail="Bill text is empty")
@@ -275,6 +275,7 @@ def summarize(req: SummarizeRequest) -> SummarizeResponse:
 class PredictBill(BaseModel):
     policyArea: str
     billType: Optional[str] = None
+    finalVersion: Optional[str] = None
     wordCount: Optional[int] = None
     sponsorParty: Optional[str] = None
     sponsorAge: Optional[float] = None

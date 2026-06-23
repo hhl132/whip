@@ -12,9 +12,11 @@ node_modules/
 *.log
 npm-debug.log*
 
-# Saved profile (demo user data) — root-level /data only, so the vendored
-# taxonomy under extractor_service/data/ stays committed.
-/data/
+# Ignore all root-level /data contents except the small runtime artifacts that inference.py
+# requires. model.joblib is ~33 MB — distribute via git-lfs or a download script instead.
+/data/*
+!/data/member_features.json
+!/data/model_meta.json
 
 # Python caches
 __pycache__/
@@ -23,4 +25,9 @@ __pycache__/
 
 # other
 local/
-docs/superpowers/
+docs/
+.claude/
+.playwright-mcp/
+.benchmarks/
+screenshot-*.png
+pipeline/

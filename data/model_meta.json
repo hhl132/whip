@@ -1,0 +1,38 @@
+{
+  "version": "v1",
+  "features": {
+    "categorical": [
+      "policy_area",
+      "final_version",
+      "member_party",
+      "sponsor_party",
+      "member_gender",
+      "sponsor_gender"
+    ],
+    "numeric": [
+      "word_count",
+      "member_age",
+      "member_nom_dim1",
+      "member_nom_dim2",
+      "sponsor_age"
+    ]
+  },
+  "label_classes": [
+    "nay",
+    "yea"
+  ],
+  "yea_class_index": 1,
+  "fallbacks": {
+    "final_version": "unknown",
+    "sponsor_age": 68.0,
+    "sponsor_gender": "M",
+    "nom_dim1": 0.0,
+    "nom_dim2": 0.0,
+    "member_age": 68.0,
+    "policy_area": "Mixed",
+    "sponsor_party": "R",
+    "member_party": "D",
+    "member_gender": "M",
+    "word_count": 172.0
+  }
+}

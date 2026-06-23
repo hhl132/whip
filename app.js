@@ -16,10 +16,18 @@ async function fetchMembers(stateName) {
 }
 
 // Resolve a ZIP to the user's two senators and their House rep.
+// Results are cached in localStorage for 6 hours so repeat visits are instant.
 async function fetchMembersByZip(zip) {
+  const cacheKey = `whip_members_${zip}`;
+  const TTL = 6 * 60 * 60 * 1000;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (cached && Date.now() - cached.fetchedAt < TTL) return cached.data;
+  } catch { /* ignore bad cache */ }
   const response = await fetch(`${API_BASE}/members/by-zip?zip=${encodeURIComponent(zip)}`);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `Failed to look up reps: ${response.status}`);
+  try { localStorage.setItem(cacheKey, JSON.stringify({ data, fetchedAt: Date.now() })); } catch { /* quota */ }
   return data;
 }
 
@@ -123,6 +131,15 @@ async function fetchProfile() {
   return loadProfile();
 }
 
+// ── Taxonomy (top-level policy area names) ──
+// Used by the manual-picker fallback when AI extraction is unavailable.
+async function fetchTaxonomy() {
+  const response = await fetch(`${API_BASE}/taxonomy`);
+  if (!response.ok) throw new Error(`Failed to fetch taxonomy: ${response.status}`);
+  const data = await response.json();
+  return data.policyAreas || [];
+}
+
 // ── Policy-area extraction ──
 // Maps the user's free-text description onto policy areas with a for/against stance.
 async function extractInterests(text) {
@@ -223,9 +240,18 @@ function showToast(message, duration = 2800) {
 }
 
 // ── Render extracted interests as chips (shared by onboarding + profile view) ──
-function stanceLabel(position) {
-  if (position === 'for') return 'Supports';
-  if (position === 'against') return 'Opposes';
+const CONTESTED_AREAS = new Set([
+  'Immigration',
+  'Taxation',
+  'Environmental Protection',
+  'Civil Rights and Liberties, Minority Issues',
+  'Foreign Trade and International Finance',
+]);
+
+function stanceLabel(position, policyArea = '') {
+  const contested = CONTESTED_AREAS.has(policyArea);
+  if (position === 'for')     return contested ? 'Supports' : 'High Priority';
+  if (position === 'against') return contested ? 'Opposes'  : 'Low Priority';
   return '';
 }
 
@@ -240,7 +266,7 @@ function interestsHtml(interests = [], { removable = false } = {}) {
       <div class="interest-head">
         <span class="interest-area">${interest.policyArea}</span>
         <span class="interest-head-right">
-          ${interest.position ? `<span class="stance stance-${interest.position}">${stanceLabel(interest.position)}</span>` : ''}
+          ${interest.position ? `<span class="stance stance-${interest.position}">${stanceLabel(interest.position, interest.policyArea)}</span>` : ''}
           ${removable ? `<button type="button" class="interest-remove" title="Remove this issue" onclick="removeInterest(${index})">×</button>` : ''}
         </span>
       </div>

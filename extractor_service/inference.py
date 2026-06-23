@@ -14,6 +14,11 @@ from __future__ import annotations
 import json
 import pickle
 from pathlib import Path
+
+try:
+    import joblib as _joblib
+except ImportError:
+    _joblib = None
 from typing import Optional
 
 import pandas as pd
@@ -38,7 +43,11 @@ def _load(data_dir: Path) -> tuple:
     if key in _cache:
         return _cache[key]
 
-    model_path   = data_dir / "model.pkl"
+    # Accept either .joblib (preferred) or legacy .pkl
+    model_path = next(
+        (data_dir / name for name in ("model.joblib", "model.pkl") if (data_dir / name).exists()),
+        data_dir / "model.joblib",  # keeps the error message meaningful if neither exists
+    )
     members_path = data_dir / "member_features.json"
     meta_path    = data_dir / "model_meta.json"
 
@@ -49,8 +58,13 @@ def _load(data_dir: Path) -> tuple:
             "Run pipeline/train.py first."
         )
 
-    with open(model_path, "rb") as f:
-        model = pickle.load(f)
+    if model_path.suffix == ".joblib":
+        if _joblib is None:
+            raise ImportError("joblib is required to load .joblib models: pip install joblib")
+        model = _joblib.load(model_path)
+    else:
+        with open(model_path, "rb") as f:
+            model = pickle.load(f)
     member_features: dict = json.loads(members_path.read_text())
     model_meta: dict      = json.loads(meta_path.read_text())
 
@@ -72,6 +86,7 @@ def _build_row(bill: dict, member: dict, mf: dict, fallbacks: dict) -> dict:
 
     return {
         "policy_area":    bill.get("policyArea")    or fallbacks["policy_area"],
+        "final_version":  bill.get("finalVersion")  or fallbacks["final_version"],
         "member_party":   _normalize_party(member.get("party"),      fallbacks["member_party"]),
         "sponsor_party":  _normalize_party(bill.get("sponsorParty"), fallbacks["sponsor_party"]),
         "member_gender":  lookup.get("gender")      or fallbacks["member_gender"],

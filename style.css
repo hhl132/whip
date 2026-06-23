@@ -555,6 +555,108 @@ textarea { resize: vertical; min-height: 120px; }
 }
 .toast.show { display: block; }
 
+/* ── REP CARD HIGHLIGHT (from "Contact them" scroll) ── */
+@keyframes repHighlight {
+  0%   { box-shadow: 0 0 0 3px rgba(232,93,80,0.6); }
+  70%  { box-shadow: 0 0 0 6px rgba(232,93,80,0.15); }
+  100% { box-shadow: none; }
+}
+.rep-card-highlight {
+  animation: repHighlight 2s ease forwards;
+}
+
+/* ── VOTE ALERT — enhanced layout ── */
+.vote-alert-against {
+  /* against banner uses an inner .vote-alert-body for its flex row */
+  display: block;
+}
+.vote-alert-body {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+}
+.vote-alert-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  margin-top: 0.05rem;
+}
+.vote-alert-headline {
+  margin-bottom: 0.45rem;
+}
+.vote-alert-cta {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+}
+.vote-alert-contact-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vote-alert-contact-link:hover {
+  opacity: 0.75;
+}
+.vote-alert-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+.vote-alert-with .vote-alert-chips,
+.vote-alert-with-secondary .vote-alert-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+/* Rep vote chips inside banners */
+.rep-vote-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem 0.18rem 0.45rem;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.rep-vote-chip-against {
+  background: rgba(176,42,42,0.12);
+  color: #8b1c1c;
+  border: 1px solid rgba(176,42,42,0.25);
+}
+.rep-vote-chip-with {
+  background: rgba(30,126,52,0.1);
+  color: #155a25;
+  border: 1px solid rgba(30,126,52,0.2);
+}
+.chip-vote-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* Secondary "with you" banner (shown alongside an against banner) */
+.vote-alert-with-secondary {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+}
+.vote-alert-with-secondary > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 600px) {
   nav { padding: 0 1rem; }

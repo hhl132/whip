@@ -21,6 +21,8 @@ Civic-engagement web app. Self-contained — clone it, add a `.env`, and run. Tw
 
    `.env` is gitignored; everyone uses their own keys.
 
+2. Download `model.joblib` from the shared Google Drive and place it at `data/model.joblib`. `data/member_features.json` and `data/model_meta.json` are committed and don't need to be downloaded separately.
+
 ## Running
 
 ```bash

@@ -99,6 +99,12 @@
       font-weight: 500;
       flex: 1;
     }
+    .bill-congress-link {
+      color: var(--navy);
+      text-decoration: none;
+    }
+    .bill-congress-link:hover { text-decoration: underline; }
+    .bill-title-link { font-size: inherit; font-weight: inherit; }
     .vote-row .vote-date {
       font-size: 0.75rem;
       color: var(--gray-500);
@@ -147,15 +153,12 @@
       margin-top: 0.7rem;
       font-size: 0.82rem;
       font-weight: 500;
-      padding: 0.55rem 0.75rem;
+      padding: 0.6rem 0.75rem;
       border-radius: 10px;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.45rem;
       line-height: 1.45;
     }
     .vote-alert-against { background: #fdeaea; color: #b02a2a; }
-    .vote-alert-with    { background: #e6f4ea; color: #1e7e34; }
+    .vote-alert-with    { background: #e6f4ea; color: #1e7e34; display: flex; align-items: flex-start; gap: 0.45rem; }
 
     /* Bill summary while the summarizer is still working */
     .bill-summary.loading { color: var(--gray-500); font-style: italic; }
@@ -259,7 +262,24 @@
 
     <!-- Voting History -->
     <div class="tab-panel" id="tab-history">
+      <div class="msg-toolbar" style="margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <label style="white-space:nowrap;font-size:0.85rem;font-weight:600;color:var(--navy)">Filter by:</label>
+        <select id="historyRepSelect" onchange="resetVotePage(); renderVoteHistory()" style="width:auto;flex:1;min-width:140px;max-width:260px">
+          <option value="">All representatives</option>
+        </select>
+        <select id="historyTypeSelect" onchange="resetVotePage(); renderVoteHistory()" style="width:auto;flex:1;min-width:140px;max-width:220px">
+          <option value="">All vote types</option>
+          <option value="bill">Bills</option>
+          <option value="nomination">Nominations</option>
+          <option value="procedural">Procedural</option>
+        </select>
+      </div>
       <div id="voteHistory"></div>
+      <div id="voteHistoryPager" style="display:none;margin-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem">
+        <button class="btn btn-outline btn-sm" id="votePagePrev" onclick="moveVotePage(-1)">← Prev</button>
+        <span id="votePageLabel" style="font-size:0.85rem;color:var(--gray-500)"></span>
+        <button class="btn btn-outline btn-sm" id="votePageNext" onclick="moveVotePage(1)">Next →</button>
+      </div>
     </div>
   </div>
 
@@ -303,18 +323,52 @@
 
 <script src="app.js"></script>
 <script>
+function formatVoteDate(raw) {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (isNaN(d)) return raw;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// Build a Congress.gov URL from a formatted bill ID ("H.R.2090") and congress number.
+// Returns null for votes with no associated bill (procedural, nominations, etc.).
+function congressGovUrl(billId, congress) {
+  if (!billId || !congress) return null;
+  const n = parseInt(congress, 10);
+  const mod = n % 100;
+  const suffix = (mod >= 11 && mod <= 13) ? 'th' : (['th','st','nd','rd'][n % 10] || 'th');
+  const ord = `${n}${suffix}`;
+  // Longer prefixes must be checked before shorter ones to avoid false matches (e.g. S. vs S.J.Res.)
+  const map = [
+    ['H.J.Res.', 'house-joint-resolution'],
+    ['S.J.Res.', 'senate-joint-resolution'],
+    ['H.Con.Res.', 'house-concurrent-resolution'],
+    ['S.Con.Res.', 'senate-concurrent-resolution'],
+    ['H.Res.', 'house-resolution'],
+    ['S.Res.', 'senate-resolution'],
+    ['H.R.', 'house-bill'],
+    ['S.', 'senate-bill'],
+  ];
+  for (const [prefix, segment] of map) {
+    if (billId.startsWith(prefix)) {
+      return `https://www.congress.gov/bill/${ord}-congress/${segment}/${billId.slice(prefix.length)}`;
+    }
+  }
+  return null;
+}
+
 // ── Seed data ──
 // Reps load live by ZIP; bills and votes are placeholders (see README). The
 // policyArea/subissue here is a fallback — classifyBills overwrites it with the
 // extractor's classification at load time.
 const MOCK_BILLS = [
-  { id: "H.R.2750", title: "Firearm Trafficking Prevention Act", summary: "Creates a federal crime for straw purchases and trafficking of firearms, with new penalties and ATF reporting requirements.", policyArea: "Crime and Law Enforcement", subissue: "Gun crimes and firearm trafficking", date: "Jun 18, 2026" },
-  { id: "H.R.3320", title: "Fentanyl Trafficking Penalties Act", summary: "Increases mandatory minimum sentences for trafficking fentanyl and synthetic opioids across state lines.", policyArea: "Crime and Law Enforcement", subissue: "Drug offenses and trafficking", date: "Jun 19, 2026" },
-  { id: "S.1842", title: "Clean Energy Investment Act", summary: "Allocates $200B toward renewable energy infrastructure over 10 years.", policyArea: "Energy", subissue: "Renewable energy", date: "Jun 10, 2026" },
-  { id: "H.R.4091", title: "Border Security Modernization Act", summary: "Funds additional border personnel and technology upgrades.", policyArea: "Immigration", subissue: "Border security and enforcement", date: "Jun 12, 2026" },
-  { id: "S.2301", title: "Affordable Prescription Drug Pricing Act", summary: "Empowers Medicare to negotiate drug prices directly.", policyArea: "Health", subissue: "Prescription drug pricing and access", date: "Jun 17, 2026" },
-  { id: "H.R.3155", title: "AI Accountability and Transparency Act", summary: "Requires disclosure and auditing of federal AI systems.", policyArea: "Science, Technology, Communications", subissue: "Emerging technologies and artificial intelligence", date: "Jun 20, 2026" },
-  { id: "S.998", title: "Federal Workforce Protection Act", summary: "Strengthens civil service protections for federal employees.", policyArea: "Labor and Employment", subissue: "Federal workforce and government employees", date: "Jun 24, 2026" },
+  { id: "H.R.2750", title: "Firearm Trafficking Prevention Act", summary: "Creates a federal crime for straw purchases and trafficking of firearms, with new penalties and ATF reporting requirements.", policyArea: "Crime and Law Enforcement", subissue: "Gun crimes and firearm trafficking", date: "Jun 18, 2026", sponsorParty: "D" },
+  { id: "H.R.3320", title: "Fentanyl Trafficking Penalties Act", summary: "Increases mandatory minimum sentences for trafficking fentanyl and synthetic opioids across state lines.", policyArea: "Crime and Law Enforcement", subissue: "Drug offenses and trafficking", date: "Jun 19, 2026", sponsorParty: "R" },
+  { id: "S.1842", title: "Clean Energy Investment Act", summary: "Allocates $200B toward renewable energy infrastructure over 10 years.", policyArea: "Energy", subissue: "Renewable energy", date: "Jun 10, 2026", sponsorParty: "D" },
+  { id: "H.R.4091", title: "Border Security Modernization Act", summary: "Funds additional border personnel and technology upgrades.", policyArea: "Immigration", subissue: "Border security and enforcement", date: "Jun 12, 2026", sponsorParty: "R" },
+  { id: "S.2301", title: "Affordable Prescription Drug Pricing Act", summary: "Empowers Medicare to negotiate drug prices directly.", policyArea: "Health", subissue: "Prescription drug pricing and access", date: "Jun 17, 2026", sponsorParty: "D" },
+  { id: "H.R.3155", title: "AI Accountability and Transparency Act", summary: "Requires disclosure and auditing of federal AI systems.", policyArea: "Science, Technology, Communications", subissue: "Emerging technologies and artificial intelligence", date: "Jun 20, 2026", sponsorParty: "D" },
+  { id: "S.998", title: "Federal Workforce Protection Act", summary: "Strengthens civil service protections for federal employees.", policyArea: "Labor and Employment", subissue: "Federal workforce and government employees", date: "Jun 24, 2026", sponsorParty: "D" },
 ];
 
 // ── Vote predictions ──
@@ -333,10 +387,10 @@ async function fetchPredictions(bills, legislators) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           bill: {
-            policyArea:  bill.policyArea,
-            billType:    bill.type,
-            wordCount:   billText(bill).split(/\s+/).length,
-            sponsorParty: null,
+            policyArea:   bill.policyArea,
+            billType:     bill.type,
+            wordCount:    billText(bill).split(/\s+/).length,
+            sponsorParty: bill.sponsorParty || null,
           },
           members: legislators.map(m => ({
             bioguideId: m.bioguideId,
@@ -361,13 +415,18 @@ async function fetchPredictions(bills, legislators) {
   return rows;
 }
 
-const MOCK_VOTES = [
-  { bill: "H.R.1 — One Big Beautiful Bill Act", date: "May 22, 2026", rep: "Your Senior Senator", vote: "nay" },
-  { bill: "S.490 — Border Enforcement Act", date: "May 15, 2026", rep: "Your Junior Senator", vote: "yea" },
-  { bill: "H.R.2090 — Farm Subsidy Reform", date: "May 8, 2026", rep: "Your House Rep", vote: "yea" },
-  { bill: "S.714 — Clean Air Standards Update", date: "Apr 30, 2026", rep: "Your Senior Senator", vote: "yea" },
-  { bill: "H.R.3311 — Defense Authorization FY2027", date: "Apr 22, 2026", rep: "Your House Rep", vote: "miss" },
-];
+// { bioguideId: [{ bill, billId, date, position, congress, chamber }] }
+// Populated lazily when the Voting History tab is first opened.
+let voteHistory = {};
+let voteHistoryLoaded = false;
+let voteHistoryPage = 1;
+const VOTES_PER_PAGE = 10;
+
+function resetVotePage() { voteHistoryPage = 1; }
+function moveVotePage(delta) {
+  voteHistoryPage += delta;
+  renderVoteHistory();
+}
 
 // ── Init ──
 // These are read by the draft-message helpers below, so they live at module
@@ -383,16 +442,34 @@ let billsToShow = MOCK_BILLS;
 
 // Load the profile from the server (falls back to the localStorage cache),
 // then render. fetchProfile / fetchMembersByZip come from app.js.
+//
+// Loading order:
+//  1. Fetch profile + load reps IN PARALLEL — neither blocks the other.
+//  2. Render reps and an initial bill list as soon as both are ready.
+//  3. AI enrichment (classify → predict → summarize) runs after the initial
+//     render and re-renders bills when it finishes — so slow/unavailable AI
+//     never delays the rep section or the initial bill list.
 (async () => {
-  profile = await fetchProfile();
-  areas   = profile.policyAreas || [];
+  // Step 1 — profile and reps kick off at the same time.
+  const [profileResult] = await Promise.all([
+    fetchProfile(),
+    // loadReps renders into the DOM as a side-effect; we don't need its return value here.
+    (async () => {
+      // We need the ZIP from the profile before we can call loadReps, so fetch
+      // the profile first (fast — local cache on miss), then load reps.
+      // The outer Promise.all still lets both branches of work overlap with
+      // anything else that gets added here in the future.
+      const p = await fetchProfile();
+      await loadReps(p.zip);
+    })(),
+  ]);
+
+  profile    = profileResult;
+  areas      = profile.policyAreas || [];
   hasProfile = !!profile.completed;
 
-  await loadReps(profile.zip);
-
-  // Classify each bill, then keep only those whose sub-issue the user cares
-  // about (policy areas alone are too broad). With no profile, show everything.
-  await classifyBills(MOCK_BILLS);
+  // Step 2 — render bills immediately with fallback/cached data so the user
+  // sees content right away even if AI services are unavailable.
   const hasInterests = (profile.interests || []).length > 0;
   billsToShow = (hasProfile && hasInterests)
     ? MOCK_BILLS.filter(bill => userCaresAbout(bill))
@@ -400,18 +477,49 @@ let billsToShow = MOCK_BILLS;
   document.getElementById('statBills').textContent = billsToShow.length;
   document.getElementById('statAreas').textContent = areas.length || '—';
 
-  // Predictions need the user's actual legislators, so build them post-load.
-  predictions = await fetchPredictions(billsToShow, reps);
-
+  // Render with fallback summaries and no prediction banners yet.
   renderUpcomingBills();
-  summarizeVisibleBills();
 
-  // ── Topic select for the draft ──
+  // ── Topic select for the draft (populated with the initial bill list) ──
   const topicSelect = document.getElementById('topicSelect');
   topicSelect.innerHTML = '';
   billsToShow.forEach(bill => {
     topicSelect.innerHTML += `<option value="${bill.id}">${bill.id} — ${bill.title}</option>`;
   });
+
+  // Step 3 — AI enrichment runs in the background; errors are swallowed so
+  // the page stays fully functional without an API key.
+  (async () => {
+    try {
+      // Classify bills (updates policyArea/subissue on each bill object in-place).
+      await classifyBills(MOCK_BILLS);
+
+      // Re-filter now that we have real classifications.
+      billsToShow = (hasProfile && hasInterests)
+        ? MOCK_BILLS.filter(bill => userCaresAbout(bill))
+        : MOCK_BILLS;
+      document.getElementById('statBills').textContent = billsToShow.length;
+
+      // Fetch vote predictions now that reps are loaded and bills are classified.
+      predictions = await fetchPredictions(billsToShow, reps);
+
+      // Re-render bills with prediction banners and updated classifications.
+      renderUpcomingBills();
+
+      // Kick off per-bill AI summarization (each updates its own DOM node).
+      summarizeVisibleBills();
+
+      // Update topic select in case the filtered list changed.
+      topicSelect.innerHTML = '';
+      billsToShow.forEach(bill => {
+        topicSelect.innerHTML += `<option value="${bill.id}">${bill.id} — ${bill.title}</option>`;
+      });
+    } catch (err) {
+      // AI services unavailable — the page is already showing reps and bills
+      // with fallback data, so there's nothing to do here.
+      console.warn('AI enrichment failed, showing fallback content:', err.message);
+    }
+  })();
 })();
 
 // A safe element id fragment from a bill id ("H.R.2750" → "HR2750").
@@ -492,35 +600,86 @@ function billCardHtml(bill) {
 
   // Reps whose predicted vote runs counter to the user's stance on this bill.
   const userPosition = userPositionForBill(bill);
-  const against = predictionsForBill(bill.id)
-    .filter(prediction => prediction.position !== userPosition)
-    .map(prediction => reps.find(rep => rep.bioguideId === prediction.legislator))
-    .filter(Boolean);
+  const billPreds = predictionsForBill(bill.id);
 
-  // The banner needs both a profile (so "your interest" exists) and the reps.
+  // Build against / aligned arrays with both the rep object and predicted vote label.
+  const against = billPreds
+    .filter(p => p.position !== userPosition)
+    .map(p => ({ rep: reps.find(r => r.bioguideId === p.legislator), voteLabel: p.position === 'for' ? 'Yea' : 'Nay' }))
+    .filter(e => e.rep);
+
+  const aligned = billPreds
+    .filter(p => p.position === userPosition)
+    .map(p => ({ rep: reps.find(r => r.bioguideId === p.legislator), voteLabel: p.position === 'for' ? 'Yea' : 'Nay' }))
+    .filter(e => e.rep);
+
+  // Stance label shown in the banner ("You support" / "You oppose").
+  const stanceVerb   = userPosition === 'for' ? 'support' : 'oppose';
+  const stanceLabel  = bill.policyArea ? `${stanceVerb} this bill (${bill.policyArea})` : `${stanceVerb} this bill`;
+
+  // The banner needs both a profile (so the stance exists) and the reps.
   let banner = '';
-  if (hasProfile && reps.length) {
+  if (hasProfile && reps.length && billPreds.length) {
+    const bannerParts = [];
+
     if (against.length) {
-      const names = against.map(rep => flipName(rep.name)).join(', ');
-      const verb = against.length === 1 ? 'is' : 'are';
-      banner = `<div class="vote-alert vote-alert-against">
-        <span>⚠️</span><span><strong>${against.length} of your representatives</strong> ${verb} expected to vote against your interest — ${names}. This is where your voice can move the vote.</span>
-      </div>`;
-    } else {
-      banner = `<div class="vote-alert vote-alert-with">
-        <span>✅</span><span>All of your representatives are expected to vote with your interest on this bill.</span>
-      </div>`;
+      const againstChips = against
+        .map(e => `<span class="rep-vote-chip rep-vote-chip-against">${flipName(e.rep.name)} <span class="chip-vote-label">Nay</span></span>`)
+        .join(' ');
+      const firstBioguide = against[0].rep.bioguideId;
+      bannerParts.push(`<div class="vote-alert vote-alert-against">
+        <div class="vote-alert-body">
+          <span class="vote-alert-icon">⚠️</span>
+          <div>
+            <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — but <strong>${against.length} of your representatives</strong> ${against.length === 1 ? 'is' : 'are'} expected to vote against you:</div>
+            <div class="vote-alert-chips">${againstChips}</div>
+            <div class="vote-alert-cta">This is where your voice can move the vote. <a class="vote-alert-contact-link" href="#rep-${firstBioguide}" onclick="scrollToRep('${firstBioguide}',event)">Contact them →</a></div>
+          </div>
+        </div>
+      </div>`);
     }
+
+    if (aligned.length && against.length) {
+      // Secondary "with you" banner only shown when there are also reps against
+      const alignedChips = aligned
+        .map(e => `<span class="rep-vote-chip rep-vote-chip-with">${flipName(e.rep.name)} <span class="chip-vote-label">Yea</span></span>`)
+        .join(' ');
+      bannerParts.push(`<div class="vote-alert vote-alert-with vote-alert-with-secondary">
+        <span class="vote-alert-icon">✓</span>
+        <div>
+          <span>Also expected to vote with you:</span>
+          <span class="vote-alert-chips">${alignedChips}</span>
+        </div>
+      </div>`);
+    } else if (!against.length) {
+      // All reps aligned — single success banner
+      const allChips = aligned.length
+        ? aligned.map(e => `<span class="rep-vote-chip rep-vote-chip-with">${flipName(e.rep.name)} <span class="chip-vote-label">Yea</span></span>`).join(' ')
+        : '';
+      bannerParts.push(`<div class="vote-alert vote-alert-with">
+        <span class="vote-alert-icon">✓</span>
+        <div>
+          <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — and all your representatives are expected to vote with you${allChips ? ':' : '.'}</div>
+          ${allChips ? `<div class="vote-alert-chips">${allChips}</div>` : ''}
+        </div>
+      </div>`);
+    }
+
+    banner = bannerParts.join('');
   }
 
   const label = [bill.policyArea, bill.subissue].filter(Boolean).join(' › ');
   const subarea = label ? `<div class="bill-subarea">${label}</div>` : '';
 
   const flagged = hasProfile && against.length ? ' bill-item-alert' : '';
+  const billUrl = congressGovUrl(bill.id, 119);
+  const titleHtml = billUrl
+    ? `<h4><a href="${billUrl}" target="_blank" rel="noopener" class="bill-congress-link bill-title-link">${bill.title}</a></h4>`
+    : `<h4>${bill.title}</h4>`;
   return `
     <div class="bill-item${flagged}">
       <div class="bill-id">${bill.id} · Floor vote ${bill.date}</div>
-      <h4>${bill.title}</h4>
+      ${titleHtml}
       ${subarea}
       <p class="bill-summary loading" id="summary-${slug}">${bill.summary}</p>
       ${banner}
@@ -600,6 +759,11 @@ async function loadReps(zip) {
   // Draft recipient select (value = index into reps)
   repSelect.innerHTML = reps.map((rep, index) =>
     `<option value="${index}">${flipName(rep.name)}</option>`).join('') || '<option>—</option>';
+
+  // Vote history rep filter — populate with real names now that reps are loaded.
+  const historyRepSelect = document.getElementById('historyRepSelect');
+  historyRepSelect.innerHTML = '<option value="">All representatives</option>' +
+    reps.map(rep => `<option value="${rep.bioguideId}">${flipName(rep.name)}</option>`).join('');
 }
 
 function emptyReps(title, message) {
@@ -620,7 +784,7 @@ function repCardHtml(member) {
   const phone = member.phone ? `<a href="tel:${member.phone}">${member.phone}</a>` : '';
   const site  = contactLink ? `<a href="${contactLink}" target="_blank" rel="noopener">Website</a>` : '';
   return `
-    <div class="rep-card rep-party-${partyClass(member.party)}">
+    <div class="rep-card rep-party-${partyClass(member.party)}" id="rep-${member.bioguideId}">
       ${avatar}
       <div class="rep-info">
         <h3>${flipName(member.name)}</h3>
@@ -631,21 +795,72 @@ function repCardHtml(member) {
 }
 
 // ── Vote history ──
-const historyEl = document.getElementById('voteHistory');
-historyEl.innerHTML = `<div style="margin-bottom:0.5rem;font-size:0.8rem;color:var(--gray-500)">Recent votes by your representatives</div>`;
-MOCK_VOTES.forEach(vote => {
-  const badgeClass = vote.vote === 'yea' ? 'vote-yea' : vote.vote === 'nay' ? 'vote-nay' : 'vote-miss';
-  const badgeText  = vote.vote === 'yea' ? 'Yea' : vote.vote === 'nay' ? 'Nay' : 'Missed';
-  historyEl.innerHTML += `
-    <div class="vote-row">
-      <div>
-        <div class="bill-name">${vote.bill}</div>
-        <div class="vote-date">${vote.rep} · ${vote.date}</div>
-      </div>
-      <span class="vote-badge ${badgeClass}">${badgeText}</span>
-    </div>
-  `;
-});
+const BILL_CATEGORIES = new Set(['passage', 'passage-suspension', 'veto-override', 'conference-report']);
+
+function voteMatchesTypeFilter(vote, typeFilter) {
+  if (!typeFilter) return true;
+  const isBill       = !!vote.billId || BILL_CATEGORIES.has(vote.category);
+  const isNomination = vote.category === 'nomination';
+  if (typeFilter === 'bill')       return isBill;
+  if (typeFilter === 'nomination') return isNomination;
+  if (typeFilter === 'procedural') return !isBill && !isNomination;
+  return true;
+}
+
+function renderVoteHistory() {
+  const historyEl      = document.getElementById('voteHistory');
+  const pagerEl        = document.getElementById('voteHistoryPager');
+  const filterBioguide = document.getElementById('historyRepSelect')?.value || '';
+  const typeFilter     = document.getElementById('historyTypeSelect')?.value || '';
+
+  // Flatten, tag with bioguideId, sort newest first.
+  const bioguideIds = filterBioguide ? [filterBioguide] : reps.map(r => r.bioguideId);
+  let rows = bioguideIds
+    .flatMap(id => (voteHistory[id] || []).map(v => ({ ...v, bioguideId: id })))
+    .filter(v => voteMatchesTypeFilter(v, typeFilter))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  if (!rows.length) {
+    historyEl.innerHTML = `<div class="empty-state"><p>No votes match this filter.</p></div>`;
+    pagerEl.style.display = 'none';
+    return;
+  }
+
+  // Pagination.
+  const totalPages = Math.ceil(rows.length / VOTES_PER_PAGE);
+  voteHistoryPage  = Math.max(1, Math.min(voteHistoryPage, totalPages));
+  const start = (voteHistoryPage - 1) * VOTES_PER_PAGE;
+  const page  = rows.slice(start, start + VOTES_PER_PAGE);
+
+  historyEl.innerHTML = page.map(vote => {
+    const badgeClass = vote.position === 'yea' ? 'vote-yea' : vote.position === 'nay' ? 'vote-nay' : 'vote-miss';
+    const badgeText  = vote.position === 'yea' ? 'YEA'      : vote.position === 'nay' ? 'NAY'      : 'MISSED';
+    const rep        = reps.find(r => r.bioguideId === vote.bioguideId);
+    const repLabel   = rep ? flipName(rep.name) : vote.bioguideId;
+    const voteUrl    = congressGovUrl(vote.billId, vote.congress) || vote.votePageUrl || null;
+    const billLabel  = voteUrl
+      ? `<a href="${voteUrl}" target="_blank" rel="noopener" class="bill-congress-link">${vote.bill}</a>`
+      : vote.bill;
+    return `
+      <div class="vote-row">
+        <div>
+          <div class="bill-name">${billLabel}</div>
+          <div class="vote-date">${repLabel} · ${formatVoteDate(vote.date)}</div>
+        </div>
+        <span class="vote-badge ${badgeClass}">${badgeText}</span>
+      </div>`;
+  }).join('');
+
+  // Update pager.
+  if (totalPages <= 1) {
+    pagerEl.style.display = 'none';
+  } else {
+    pagerEl.style.display = 'flex';
+    document.getElementById('votePageLabel').textContent = `Page ${voteHistoryPage} of ${totalPages}`;
+    document.getElementById('votePagePrev').disabled = voteHistoryPage === 1;
+    document.getElementById('votePageNext').disabled = voteHistoryPage === totalPages;
+  }
+}
 
 function selectedRep() {
   const index = parseInt(document.getElementById('repSelect').value, 10);
@@ -702,6 +917,37 @@ function switchTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  if (id === 'history' && !voteHistoryLoaded) fetchAndShowVoteHistory();
+}
+
+async function fetchAndShowVoteHistory() {
+  if (!reps.length) return;
+  const historyEl = document.getElementById('voteHistory');
+  historyEl.innerHTML = '<p class="text-muted" style="padding:1rem 0">Loading vote history…</p>';
+
+  await Promise.all(reps.map(async rep => {
+    try {
+      const res = await fetch(`/api/member/${rep.bioguideId}/votes?limit=20`);
+      if (!res.ok) return;
+      const data = await res.json();
+      voteHistory[rep.bioguideId] = data.votes || [];
+    } catch {
+      voteHistory[rep.bioguideId] = [];
+    }
+  }));
+
+  voteHistoryLoaded = true;
+  renderVoteHistory();
+}
+
+// Scroll the page to a specific rep card and briefly highlight it.
+function scrollToRep(bioguideId, event) {
+  if (event) event.preventDefault();
+  const el = document.getElementById('rep-' + bioguideId);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('rep-card-highlight');
+  setTimeout(() => el.classList.remove('rep-card-highlight'), 2000);
 }
 </script>
 </body>

@@ -134,6 +134,118 @@
       line-height: 1.6;
       color: var(--gray-700, #333);
     }
+
+    /* ── Manual picker fallback ── */
+    .picker-intro {
+      background: #fff8e6;
+      border: 1.5px solid #f5c842;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: #6b4e00;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .picker-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all var(--transition);
+      user-select: none;
+      background: white;
+    }
+    .picker-chip { cursor: pointer; }
+    .picker-chip.checked {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: white;
+      font-weight: 500;
+    }
+    .picker-chip:hover:not(.checked) {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+    .picker-chip-checkmark {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .picker-chip.checked .picker-chip-checkmark::after { content: '✓'; }
+    .picker-stance-row {
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .picker-stance-row.visible { display: flex; }
+    .stance-toggle {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-300);
+      cursor: pointer;
+      background: white;
+      transition: all var(--transition);
+    }
+    .stance-toggle.active-for     { background: #e6f4ea; border-color: #1e7e34; color: #1e7e34; }
+    .stance-toggle.active-against { background: #fdeaea; border-color: #b02a2a; color: #b02a2a; }
+    .stance-toggle.active-neutral { background: var(--gray-100); border-color: var(--gray-500); color: var(--gray-700); }
+    .picker-selected-area {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-right: 0.25rem;
+    }
+    .picker-limit-hint {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-bottom: 0.75rem;
+    }
+    #manualPickerSection { display: none; }
+    .ai-unavailable-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+      padding: 0.6rem 0.9rem;
+      background: #fff8e6;
+      border: 1.5px solid #f0b429;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #7a4f00;
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .btn-link:hover { color: var(--coral); }
   </style>
 </head>
 <body>
@@ -240,12 +352,31 @@
     <div class="form-group">
       <textarea id="aboutMe" class="about-textarea"
         placeholder="e.g. I'm worried about the cost of healthcare and prescription drugs. I want stronger action on climate change and clean energy, and I think we should expand background checks for firearms…"></textarea>
-      <p class="field-hint">When you save, we'll read this and pull out the policy areas you care about.</p>
+      <p class="field-hint" id="aboutMeHint">When you save, we'll read this and pull out the policy areas you care about. Prefer to <button type="button" class="btn-link" onclick="showManualPicker()">pick from a list</button>?</p>
+      <!-- Shown when the extractor has no API key -->
+      <div id="aiStatusBanner" style="display:none" class="ai-unavailable-banner">
+        <span>⚠️ AI interest detection is unavailable — no API key configured.</span>
+        <button type="button" class="btn-link" onclick="showManualPicker()">Choose interests manually →</button>
+      </div>
     </div>
 
     <!-- Previously detected issues (only shown when editing an analyzed profile).
          Editable: remove any you don't want. Changing the text above re-analyzes on save. -->
     <div class="interests-editor" id="interestsEditor"></div>
+
+    <!-- Manual picker — shown when AI is unavailable or user opts in -->
+    <div id="manualPickerSection">
+      <div class="picker-intro" id="pickerIntro">
+        Pick the policy areas you care about below — you can always update them later.
+      </div>
+      <p class="picker-limit-hint">Select 1–5 areas, then choose your stance on each.</p>
+      <div class="picker-grid" id="pickerGrid"></div>
+      <div id="pickerStances"></div>
+      <button type="button" class="btn btn-primary" id="pickerContinueBtn"
+              onclick="applyManualPicks()" style="margin-top:0.5rem">
+        Use these selections →
+      </button>
+    </div>
   </div>
 
   <div class="nav-actions">
@@ -268,6 +399,22 @@
   // ── Init: view if a completed profile exists, else the edit form ──
   wireRadioGroups();
 
+  // Check extractor health and show the AI-unavailable banner (with manual picker link)
+  // whenever the API key is not configured. Safe to call multiple times.
+  async function updateAiStatusBanner() {
+    const banner = document.getElementById('aiStatusBanner');
+    const hint   = document.getElementById('aboutMeHint');
+    try {
+      const res = await fetch('/api/ai-available');
+      const { available } = await res.json().catch(() => ({ available: false }));
+      banner.style.display = available ? 'none' : 'flex';
+      if (hint) hint.style.display = available ? '' : 'none';
+    } catch {
+      banner.style.display = 'flex';
+      if (hint) hint.style.display = 'none';
+    }
+  }
+
   (async () => {
     const profile = await fetchProfile();
     if (profile && profile.completed) {
@@ -276,6 +423,7 @@
     } else {
       prefillFromProfile(profile || {});
       showEdit();
+      updateAiStatusBanner();
     }
   })();
 
@@ -294,6 +442,7 @@
   function enterEdit() {
     prefillFromProfile(loadProfile());
     showEdit();
+    updateAiStatusBanner();
     document.getElementById('heroTitle').textContent = 'Edit your profile';
     document.getElementById('heroSubtitle').textContent =
       'Update your details, rewrite your description, or remove any issues we found.';
@@ -361,7 +510,9 @@
     interests = profile.interests || [];
     // analyzedText reflects the text these interests came from. Null means
     // "not analyzed yet", so saving will analyze.
-    analyzedText = profile.interests ? (profile.aboutMe || '') : null;
+    // Only mark text as "already analyzed" when we actually have interests from it.
+    // An empty array means extraction failed before — force a re-attempt on next save.
+    analyzedText = (profile.interests?.length > 0) ? (profile.aboutMe || '') : null;
     renderInterestsEditor();
   }
 
@@ -384,6 +535,154 @@
     renderInterestsEditor();
   }
 
+  // ── Manual picker fallback ──
+  // pickerState maps policyArea name → stance ('for' | 'against' | 'neutral')
+  // A null value means the area is not selected.
+  let pickerState = {};
+
+  async function showManualPicker() {
+    const section = document.getElementById('manualPickerSection');
+    const grid    = document.getElementById('pickerGrid');
+
+    // Fetch taxonomy; on failure, fall back to a minimal hardcoded list.
+    let areas;
+    try {
+      areas = await fetchTaxonomy();
+    } catch {
+      areas = [
+        'Health', 'Education', 'Environmental Protection', 'Immigration',
+        'Energy', 'Taxation', 'Crime and Law Enforcement', 'Labor and Employment',
+        'Armed Forces and National Security', 'International Affairs',
+        'Economics and Public Finance', 'Transportation and Public Works',
+      ];
+    }
+
+    // Seed from current interests so previously selected areas stay checked.
+    pickerState = {};
+    for (const interest of interests) {
+      if (interest.policyArea) pickerState[interest.policyArea] = interest.position || 'for';
+    }
+
+    grid.innerHTML = areas.map(area => {
+      const checked = pickerState[area] !== undefined;
+      return `
+      <div class="picker-chip${checked ? ' checked' : ''}" data-area="${area}" onclick="togglePickerChip(this, '${area.replace(/'/g, "\\'")}')">
+        <span class="picker-chip-checkmark"></span>
+        <span>${area}</span>
+      </div>`;
+    }).join('');
+
+    renderPickerStances();
+    section.style.display = 'block';
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function togglePickerChip(chipEl, area) {
+    const isChecked = chipEl.classList.contains('checked');
+    const selectedCount = Object.values(pickerState).filter(v => v !== null).length;
+
+    if (!isChecked) {
+      // Enforce max 5 selections.
+      if (selectedCount >= 5) {
+        showToast('⚠️ Select up to 5 policy areas.');
+        return;
+      }
+      chipEl.classList.add('checked');
+      pickerState[area] = 'for';  // default stance
+    } else {
+      chipEl.classList.remove('checked');
+      delete pickerState[area];
+    }
+    renderPickerStances();
+  }
+
+  function setStance(area, stance) {
+    if (pickerState[area] !== undefined) {
+      pickerState[area] = stance;
+    }
+    renderPickerStances();
+  }
+
+  function renderPickerStances() {
+    const container = document.getElementById('pickerStances');
+    const selected  = Object.entries(pickerState);
+
+    if (!selected.length) {
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = selected.map(([area, stance]) => {
+      const contested = CONTESTED_AREAS.has(area);
+      const safeArea  = area.replace(/'/g, "\\'");
+      const labelFor     = contested ? 'Supports' : 'High Priority';
+      const labelAgainst = contested ? 'Opposes'  : 'Low Priority';
+      const labelNeutral = 'Neutral';
+      return `
+      <div class="picker-stance-row visible">
+        <span class="picker-selected-area">${area}</span>
+        <button type="button" class="stance-toggle ${stance === 'for'     ? 'active-for'     : ''}" onclick="setStance('${safeArea}', 'for')">${labelFor}</button>
+        <button type="button" class="stance-toggle ${stance === 'against' ? 'active-against' : ''}" onclick="setStance('${safeArea}', 'against')">${labelAgainst}</button>
+        <button type="button" class="stance-toggle ${stance === 'neutral' ? 'active-neutral' : ''}" onclick="setStance('${safeArea}', 'neutral')">${labelNeutral}</button>
+      </div>`;
+    }).join('');
+  }
+
+  // "Continue" button in the manual picker — convert selections to interests
+  // format, hide the picker, and proceed with the normal save flow.
+  async function applyManualPicks() {
+    const selected = Object.entries(pickerState);
+    if (!selected.length) {
+      showToast('⚠️ Please select at least one policy area.');
+      return;
+    }
+
+    interests = selected.map(([policyArea, position]) => ({
+      policyArea,
+      subissue:  '',
+      position:  position === 'neutral' ? 'for' : position,  // map neutral→for for downstream compat
+      rationale: 'Manually selected',
+    }));
+
+    // Hide picker, show what was picked in the interests editor.
+    document.getElementById('manualPickerSection').style.display = 'none';
+    renderInterestsEditor();
+
+    // Proceed with the actual save (skipping re-extraction since we just set interests).
+    const btn    = document.getElementById('saveBtn');
+    const status = document.getElementById('saveStatus');
+    const zip    = document.getElementById('zip').value.trim();
+
+    if (!/^\d{5}$/.test(zip)) {
+      showToast('⚠️ Please enter a valid 5-digit ZIP code.');
+      document.getElementById('zip').focus();
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      const profile = {
+        age:         document.getElementById('age').value,
+        zip,
+        race:        document.querySelector('input[name="race"]:checked')?.value || '',
+        gender:      document.querySelector('input[name="gender"]:checked')?.value || '',
+        aboutMe:     document.getElementById('aboutMe').value.trim(),
+        interests,
+        policyAreas: [...new Set(interests.map(i => i.policyArea))],
+        completed:   true,
+      };
+
+      status.textContent = 'Saving…';
+      await saveProfile(profile);
+      showToast('Profile saved! Loading your dashboard…');
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+    } catch (err) {
+      status.textContent = '';
+      showToast(`⚠️ ${err.message}`);
+      btn.disabled = false;
+    }
+  }
+
   // ── Save: analyze the description (if it changed), then persist ──
   async function saveAndGo() {
     const btn = document.getElementById('saveBtn');
@@ -399,17 +698,31 @@
 
     btn.disabled = true;
     try {
-      // Re-analyze only when the description changed since it was last analyzed.
-      if (aboutMe && aboutMe !== analyzedText) {
+      // Re-analyze when text changed OR when we have no interests yet (e.g. prior extraction failed).
+      if (aboutMe && (aboutMe !== analyzedText || interests.length === 0)) {
         status.textContent = 'Analyzing your description…';
+        let extractOk = false;
         try {
           interests = await extractInterests(aboutMe);
+          extractOk = true;
         } catch {
           interests = [];
-          showToast('⚠️ Could not auto-detect interests (AI unavailable). Your profile will still be saved.');
         }
         analyzedText = aboutMe;
         renderInterestsEditor();
+
+        if (!extractOk || interests.length === 0) {
+          // AI extraction failed or returned nothing — show the manual picker.
+          status.textContent = '';
+          btn.disabled = false;
+          await showManualPicker();
+          return;  // picker's "Continue" button will resume saving
+        }
+      } else if (!aboutMe && interests.length === 0) {
+        // No text and no interests — prompt to pick manually rather than saving blank.
+        btn.disabled = false;
+        await showManualPicker();
+        return;
       } else if (!aboutMe) {
         interests = [];
         analyzedText = null;

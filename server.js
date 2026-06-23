@@ -15,9 +15,11 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const CONGRESS_API_KEY = process.env.CONGRESS_API_KEY;
-const CONGRESS_BASE = 'https://api.congress.gov/v3';
-const CURRENT_CONGRESS = 119;
+const CONGRESS_API_KEY   = process.env.CONGRESS_API_KEY;
+const CONGRESS_BASE      = 'https://api.congress.gov/v3';
+const CURRENT_CONGRESS   = 119;
+
+const GOVTRACK_BASE = 'https://www.govtrack.us/api/v2';
 
 // The Python policy-area extractor service (see extractor_service/server.py).
 const EXTRACTOR_URL = process.env.EXTRACTOR_URL || 'http://127.0.0.1:8000';
@@ -138,38 +140,61 @@ const POLICY_AREA_MAP = {
 
 let legislatorCache = {};  // { bioguideId: { phone, contactForm, website } }
 let cacheLastFetched = null;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // refresh once a day
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // refresh once a week
+const LEGISLATORS_CACHE_PATH = path.join(__dirname, 'data', 'legislators_cache.json');
+
+function buildLegislatorMap(legislators) {
+  const cache = {};
+  for (const legislator of legislators) {
+    const bioguideId = legislator.id?.bioguide;
+    if (!bioguideId) continue;
+    const currentTerm = legislator.terms?.[legislator.terms.length - 1] || {};
+    cache[bioguideId] = {
+      phone:       currentTerm.phone        || null,
+      contactForm: currentTerm.contact_form || currentTerm.url || null,
+      website:     currentTerm.url          || null,
+      office:      currentTerm.office       || null,
+      icpsr:       legislator.id?.icpsr     || null,
+      govtrack:    legislator.id?.govtrack  || null,
+    };
+  }
+  return cache;
+}
 
 async function loadLegislatorCache() {
+  // Try disk cache first — avoids a network round-trip on every restart.
   try {
+    const raw = await fs.readFile(LEGISLATORS_CACHE_PATH, 'utf8');
+    const { fetchedAt, cache } = JSON.parse(raw);
+    if (Date.now() - fetchedAt < CACHE_TTL_MS) {
+      legislatorCache = cache;
+      cacheLastFetched = fetchedAt;
+      console.log(`  ✓ Loaded ${Object.keys(cache).length} legislators from disk cache`);
+      return;
+    }
+    console.log('  Disk cache is stale — fetching fresh legislator data...');
+  } catch {
     console.log('  Fetching unitedstates legislator data...');
+  }
+
+  // Disk cache missing or stale — fetch from network and persist.
+  try {
     const response = await fetch(
       'https://unitedstates.github.io/congress-legislators/legislators-current.json'
     );
     if (!response.ok) throw new Error(`unitedstates fetch failed: ${response.status}`);
     const legislators = await response.json();
 
-    // Build a lookup map keyed by bioguideId
-    const cache = {};
-    for (const legislator of legislators) {
-      const bioguideId = legislator.id?.bioguide;
-      if (!bioguideId) continue;
-
-      // Current term is the last one in the terms array
-      const currentTerm = legislator.terms?.[legislator.terms.length - 1] || {};
-
-      cache[bioguideId] = {
-        phone:       currentTerm.phone       || null,
-        contactForm: currentTerm.contact_form || currentTerm.url || null,
-        website:     currentTerm.url          || null,
-        office:      currentTerm.office       || null,
-        icpsr:       legislator.id?.icpsr     || null,  // bridges to voteview photos
-      };
-    }
+    const cache = buildLegislatorMap(legislators);
+    const fetchedAt = Date.now();
 
     legislatorCache = cache;
-    cacheLastFetched = Date.now();
+    cacheLastFetched = fetchedAt;
     console.log(`  ✓ Loaded ${Object.keys(cache).length} legislators from unitedstates`);
+
+    // Persist to disk so next startup is instant.
+    await fs.mkdir(path.dirname(LEGISLATORS_CACHE_PATH), { recursive: true });
+    await fs.writeFile(LEGISLATORS_CACHE_PATH, JSON.stringify({ fetchedAt, cache }));
   } catch (err) {
     console.warn('  ⚠️  Could not load unitedstates data:', err.message);
     console.warn('     Phone/contact form info will be unavailable.');
@@ -220,13 +245,22 @@ function shapeMember(member) {
   };
 }
 
-// Fetch all current members for a state via the path endpoint. The query-param
-// form (/member?stateCode=) is NOT filtered by the API and returns nationwide
-// results, so we must use /member/{stateCode}.
+// In-process cache for state member lists — Congress.gov is slow (~2-4 s per
+// state) and member rosters only change during elections or vacancies, so we
+// hold results for 6 hours before re-fetching.
+const stateMembersCache = new Map(); // stateCode → { members, fetchedAt }
+const STATE_MEMBERS_TTL_MS = 6 * 60 * 60 * 1000;
+
 async function fetchStateMembers(stateCode) {
   await ensureCache();
+  const cached = stateMembersCache.get(stateCode);
+  if (cached && Date.now() - cached.fetchedAt < STATE_MEMBERS_TTL_MS) {
+    return cached.members;
+  }
   const data = await congressFetch(`/member/${stateCode}?currentMember=true&limit=250`);
-  return (data.members || []).map(shapeMember);
+  const members = (data.members || []).map(shapeMember);
+  stateMembersCache.set(stateCode, { members, fetchedAt: Date.now() });
+  return members;
 }
 
 // ─────────────────────────────────────────────
@@ -312,6 +346,80 @@ app.get('/api/member/:bioguideId', async (req, res) => {
     });
   } catch (err) {
     console.error('/api/member error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 2b: GET /api/member/:bioguideId/votes?limit=20
+//  Recent votes cast by a single member, shaped for the dashboard.
+// ─────────────────────────────────────────────
+const memberVotesCache = new Map(); // bioguideId → { votes, fetchedAt }
+const MEMBER_VOTES_TTL_MS = 60 * 60 * 1000; // 1 hour — past votes don't change
+
+function formatBillType(type) {
+  const map = { HR: 'H.R.', S: 'S.', HJRES: 'H.J.Res.', SJRES: 'S.J.Res.', HRES: 'H.Res.', SRES: 'S.Res.' };
+  return map[String(type).toUpperCase()] || type;
+}
+
+function shapeGovTrackVote(v) {
+  const vote = v.vote || {};
+  const bill  = vote.related_bill;
+  let billId = (bill && bill.number != null)
+    ? `${formatBillType((bill.bill_type || '').toUpperCase())}${bill.number}`
+    : null;
+
+  // Some votes reference a bill only in the question text (related_bill is null).
+  if (!billId && vote.question) {
+    const m = vote.question.match(/(H\.R\.|S\.|H\.Res\.|S\.Res\.|H\.J\.Res\.|S\.J\.Res\.|H\.Con\.Res\.|S\.Con\.Res\.)\s*(\d+)/i);
+    if (m) billId = `${m[1].replace(/\s+/g, '')}${m[2]}`;
+  }
+  const label = billId
+    ? (bill.title ? `${billId} — ${bill.title}` : billId)
+    : (vote.question || 'Procedural vote');
+
+  const optVal = (v.option?.value || '').toLowerCase();
+  const position = optVal === 'yea' || optVal === 'yes' ? 'yea'
+                 : optVal === 'nay' || optVal === 'no'  ? 'nay'
+                 : 'miss';
+
+  // Always provide a GovTrack vote page URL as fallback so every entry is linkable.
+  const chamberCode = (vote.chamber_label || '').toLowerCase().startsWith('s') ? 's' : 'h';
+  const votePageUrl = (vote.congress && vote.session && vote.number)
+    ? `https://www.govtrack.us/congress/votes/${vote.congress}-${vote.session}/${chamberCode}${vote.number}`
+    : null;
+
+  return { bill: label, billId, date: vote.created || '', position,
+           congress: vote.congress, chamber: vote.chamber_label,
+           category: vote.category || null, votePageUrl };
+}
+
+app.get('/api/member/:bioguideId/votes', async (req, res) => {
+  try {
+    const { bioguideId } = req.params;
+    const limit = Math.min(parseInt(req.query.limit || '20', 10), 50);
+
+    const cached = memberVotesCache.get(bioguideId);
+    if (cached && Date.now() - cached.fetchedAt < MEMBER_VOTES_TTL_MS) {
+      return res.json({ votes: cached.votes.slice(0, limit) });
+    }
+
+    await ensureCache();
+    const govtrackId = legislatorCache[bioguideId]?.govtrack;
+    if (!govtrackId) {
+      return res.status(404).json({ error: 'GovTrack ID not found for this member' });
+    }
+
+    const url = `${GOVTRACK_BASE}/vote_voter?person=${govtrackId}&limit=${limit}&order_by=-created`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`GovTrack error: ${r.status} ${r.statusText}`);
+    const json = await r.json();
+
+    const votes = (json.objects || []).map(shapeGovTrackVote);
+    memberVotesCache.set(bioguideId, { votes, fetchedAt: Date.now() });
+    res.json({ votes });
+  } catch (err) {
+    console.error('/api/member/votes error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });
@@ -432,6 +540,42 @@ app.get('/api/bills/floor', async (req, res) => {
   } catch (err) {
     console.error('/api/bills/floor error:', err.message);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 5b: GET /api/taxonomy
+//  Returns the top-level policy area names from the extractor taxonomy so the
+//  frontend can power the manual-picker fallback without hardcoding them.
+// ─────────────────────────────────────────────
+const TAXONOMY_PATH = path.join(
+  __dirname, 'extractor_service', 'data', 'expanded_policy_areas.json'
+);
+
+app.get('/api/taxonomy', async (req, res) => {
+  try {
+    const raw = await fs.readFile(TAXONOMY_PATH, 'utf8');
+    const taxonomy = JSON.parse(raw);
+    res.json({ policyAreas: Object.keys(taxonomy) });
+  } catch (err) {
+    console.error('/api/taxonomy error:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─────────────────────────────────────────────
+//  ROUTE 5c: GET /api/ai-available
+//  Returns {available, hasApiKey} so the frontend can check AI readiness
+//  without exposing the extractor port directly.
+// ─────────────────────────────────────────────
+app.get('/api/ai-available', async (req, res) => {
+  try {
+    const response = await fetch(`${EXTRACTOR_URL}/health`, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return res.json({ available: false, hasApiKey: false });
+    const data = await response.json();
+    res.json({ available: !!data.hasApiKey, hasApiKey: !!data.hasApiKey });
+  } catch {
+    res.json({ available: false, hasApiKey: false });
   }
 });
 
@@ -598,8 +742,11 @@ function shapeBills(bills) {
   }));
 }
 
-// ── Start: load reference data + legislator cache, then listen ──
-Promise.all([loadReferenceData(), loadLegislatorCache()]).then(() => {
+// ── Start: load reference data (local), then listen immediately.
+//    Legislator cache loads in the background — disk hit is near-instant anyway,
+//    and ensureCache() on each route handles the rare cold-start race. ──
+loadReferenceData().then(() => {
+  loadLegislatorCache(); // fire-and-forget
   app.listen(PORT, () => {
     console.log(`
   ┌─────────────────────────────────────┐
