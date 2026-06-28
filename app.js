@@ -186,6 +186,22 @@ async function summarizeBill(text, policyArea, position = 'for') {
   return response.json();
 }
 
+// ── Draft generation ──
+// Returns { subject, body } for the given bill/rep/stance/tone context.
+// PII placeholders in `body` are filled in by the caller, in the browser.
+async function draftLetter(payload) {
+  const response = await fetch(`${API_BASE}/draft`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Draft failed: ${response.status}`);
+  }
+  return response.json();
+}
+
 // Clear the profile from both the local cache and the server store.
 async function resetProfile() {
   localStorage.removeItem(PROFILE_KEY);
