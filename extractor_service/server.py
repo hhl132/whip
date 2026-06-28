@@ -173,6 +173,78 @@ def summarize_bill(bill_text: str, policy_area: str, position: Position) -> Bill
     )
 
 
+# ── Drafting ──
+Stance = Literal["support", "oppose", "undecided"]
+MAX_TONE_CHARS = 200
+
+
+class PredictedVote(BaseModel):
+    label: str
+    probability: float
+
+
+class DraftRequest(BaseModel):
+    billId: str
+    billTitle: str
+    billText: str
+    repName: str            # "Last, First"
+    repTitle: str           # "Senator" | "Representative"
+    state: Optional[str] = None
+    stance: Stance
+    tone: str = "formal and respectful"
+    interests: list[str] = []
+    predictedVote: Optional[PredictedVote] = None
+
+
+class DraftLetter(BaseModel):
+    subject: str
+    body: str
+
+
+DRAFTER_SYSTEM_PROMPT = """You write short letters from a constituent to their member of Congress about a specific bill.
+
+You are given: the member's title and name, the constituent's home state, the bill id/title/text, the constituent's stance, the tone they want, the issues they care about, and (optionally) a model's prediction of how the member will vote.
+
+Write a letter that:
+- Opens "Dear {Title} {Surname}," using only the member's surname (the name is given "Last, First").
+- Reflects the stance: support -> urge a yes vote and say why; oppose -> urge a no vote and say why; undecided -> ask the member's position and lay out what the constituent is weighing.
+- Uses the bill text for substance, in plain language, and weaves the constituent's listed interests in as motivation.
+- Adapts to the prediction when present: if the member is predicted to vote the constituent's way, lead with thanks and ask them to hold the line; if predicted against, stay respectful but make a firmer, evidence-led case and a direct ask to reconsider; if no prediction, stay neutral.
+- Targets ~150-250 words by default; let the requested tone shorten or lengthen it.
+- Keeps these literal placeholders for the constituent to fill, exactly: [Your Name], [Your Address], [Your Phone / Email]. End with "Respectfully," then those three placeholders on their own lines.
+
+The requested tone controls register and wording ONLY. Regardless of tone: stay factual, invent no statistics or fake anecdotes, and keep the placeholders. Do not insert any real personal name, address, phone, or email.
+
+Also produce a concise subject line (no more than ~12 words) suitable for the member's web contact form."""
+
+
+def draft_letter(req: DraftRequest) -> DraftLetter:
+    """Generate a constituent letter for a bill via the LLM."""
+    tone = (req.tone or "formal and respectful").strip()[:MAX_TONE_CHARS]
+    interests = ", ".join(i for i in req.interests if i) or "(none provided)"
+    prediction = ""
+    if req.predictedVote:
+        prediction = (
+            f"\nModel prediction for this member's vote: "
+            f"{req.predictedVote.label} (probability {req.predictedVote.probability:.0%})."
+        )
+    user_message = (
+        f"Member: {req.repTitle} {req.repName}\n"
+        f"Constituent home state: {req.state or '(unspecified)'}\n"
+        f"Bill: {req.billId} — {req.billTitle}\n"
+        f"Constituent stance: {req.stance}\n"
+        f"Requested tone: {tone}\n"
+        f"Constituent's interests: {interests}{prediction}\n\n"
+        f"Bill text:\n{req.billText[:MAX_BILL_CHARS]}"
+    )
+    return _llm.parse_structured(
+        system_prompt=DRAFTER_SYSTEM_PROMPT,
+        user_message=user_message,
+        output_type=DraftLetter,
+        max_tokens=16000,
+    )
+
+
 # ── HTTP API ──
 app = FastAPI(title="Whip policy-area extractor")
 
@@ -268,6 +340,20 @@ def summarize(req: SummarizeRequest) -> SummarizeResponse:
         relevant=result.relevant,
         summary=result.summary,
     )
+
+
+class DraftResponse(BaseModel):
+    subject: str
+    body: str
+
+
+@app.post("/draft", response_model=DraftResponse)
+def draft(req: DraftRequest) -> DraftResponse:
+    _require_api_key()
+    if not (req.billText or "").strip():
+        raise HTTPException(status_code=422, detail="Bill text is empty")
+    result = draft_letter(req)
+    return DraftResponse(subject=result.subject, body=result.body)
 
 
 # ── Vote prediction ────────────────────────────────────────────────────────
