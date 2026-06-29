@@ -153,10 +153,11 @@ function clearPII() {
 function collectPII() {
   const val = (id) => (document.getElementById(id)?.value || '').trim();
   return {
-    fullName: val('piiFullName'),
-    address:  val('piiAddress'),
-    phone:    val('piiPhone'),
-    email:    val('piiEmail'),
+    firstName: val('piiFirstName'),
+    lastName:  val('piiLastName'),
+    address:   val('piiAddress'),
+    phone:     val('piiPhone'),
+    email:     val('piiEmail'),
   };
 }
 

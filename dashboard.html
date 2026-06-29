@@ -945,7 +945,7 @@ function substitutePII(text) {
   const pii = loadPII();
   const phoneEmail = [pii.phone, pii.email].filter(Boolean).join(' / ');
   return text
-    .replaceAll('[Your Name]', pii.fullName || '[Your Name]')
+    .replaceAll('[Your Name]', [pii.firstName, pii.lastName].filter(Boolean).join(' ') || '[Your Name]')
     .replaceAll('[Your Address]', pii.address || '[Your Address]')
     .replaceAll('[Your Phone / Email]', phoneEmail || '[Your Phone / Email]');
 }

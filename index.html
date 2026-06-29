@@ -347,11 +347,14 @@
         name and address when you draft a message to your rep.
       </p>
       <div class="identity-grid" style="margin-top:0.6rem">
-        <input type="text"  id="piiFullName" placeholder="Full name" autocomplete="name">
-        <input type="tel"   id="piiPhone"    placeholder="Phone" autocomplete="tel">
+        <input type="text" id="piiFirstName" placeholder="First name" autocomplete="given-name">
+        <input type="text" id="piiLastName"  placeholder="Last name"  autocomplete="family-name">
+      </div>
+      <div class="identity-grid" style="margin-top:0.6rem">
+        <input type="tel"  id="piiPhone"     placeholder="Phone"      autocomplete="tel">
+        <input type="email" id="piiEmail"    placeholder="Email"      autocomplete="email">
       </div>
       <input type="text"  id="piiAddress" placeholder="Mailing address" autocomplete="street-address" style="margin-top:0.6rem">
-      <input type="email" id="piiEmail"   placeholder="Email" autocomplete="email" style="margin-top:0.6rem">
     </div>
   </div>
 
@@ -532,10 +535,11 @@
     renderInterestsEditor();
     // PII comes from localStorage only — it is never part of the server profile.
     const pii = loadPII();
-    document.getElementById('piiFullName').value = pii.fullName || '';
-    document.getElementById('piiPhone').value    = pii.phone || '';
-    document.getElementById('piiAddress').value  = pii.address || '';
-    document.getElementById('piiEmail').value    = pii.email || '';
+    document.getElementById('piiFirstName').value = pii.firstName || '';
+    document.getElementById('piiLastName').value  = pii.lastName  || '';
+    document.getElementById('piiPhone').value     = pii.phone     || '';
+    document.getElementById('piiAddress').value   = pii.address   || '';
+    document.getElementById('piiEmail').value     = pii.email     || '';
   }
 
   // Removable list of detected issues, shown only when there are some.
