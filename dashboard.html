@@ -993,6 +993,51 @@ function regenerateDraft() {
   clearSubject();
 }
 
+// Upgrade the template draft to a personalized AI letter. On any failure,
+// fall back to the (PII-filled) template so the feature never hard-fails.
+const AI_DRAFT_LABEL = '✨ Generate AI draft';
+
+async function generateAiDraft() {
+  const btn  = document.getElementById('aiDraftBtn');
+  const rep  = selectedRep();
+  const billId = document.getElementById('topicSelect').value;
+  const bill = MOCK_BILLS.find(b => b.id === billId) || billsToShow[0];
+  if (!rep || !bill) { showToast('Pick a recipient and a topic first.'); return; }
+
+  const pred = repPredictionForBill(bill.id, rep.bioguideId);
+  const interests = (profile.interests || [])
+    .map(i => i.subissue ? `${i.policyArea} — ${i.subissue}` : i.policyArea)
+    .filter(Boolean);
+
+  btn.disabled = true;
+  btn.textContent = 'Drafting…';
+  try {
+    const result = await draftLetter({
+      billId:   bill.id,
+      billTitle: bill.title,
+      billText: billText(bill),
+      repName:  rep.name,
+      repTitle: rep.isSenator ? 'Senator' : 'Representative',
+      state,
+      stance:   currentStance(),
+      tone:     document.getElementById('toneInput').value,
+      interests,
+      predictedVote: pred ? { label: pred.vote, probability: pred.probability } : null,
+    });
+    document.getElementById('draftMessage').value = substitutePII(result.body);
+    showSubject(result.subject);
+    showToast('✨ AI draft ready — edit freely.');
+  } catch (err) {
+    console.warn('AI draft failed, using template:', err.message);
+    const text = buildTemplateDraft();
+    if (text) document.getElementById('draftMessage').value = substitutePII(text);
+    showToast('AI drafting unavailable — used a basic template.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = AI_DRAFT_LABEL;
+  }
+}
+
 function copyDraft() {
   const text = document.getElementById('draftMessage').value;
   if (!text.trim()) { showToast('Select a topic first to generate a draft.'); return; }
