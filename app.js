@@ -131,6 +131,35 @@ async function fetchProfile() {
   return loadProfile();
 }
 
+// ── Contact details (PII) — browser-only ──
+// Stored ONLY in localStorage, never sent to the server or the LLM. The draft
+// flow substitutes these into the [Your Name]/[Your Address]/[Your Phone / Email]
+// placeholders client-side.
+const PII_KEY = 'whip_pii';
+
+function savePII(pii) {
+  try { localStorage.setItem(PII_KEY, JSON.stringify(pii || {})); } catch { /* quota */ }
+}
+
+function loadPII() {
+  try { return JSON.parse(localStorage.getItem(PII_KEY)) || {}; } catch { return {}; }
+}
+
+function clearPII() {
+  localStorage.removeItem(PII_KEY);
+}
+
+// Read the contact-detail inputs (on the profile page) into a PII object.
+function collectPII() {
+  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  return {
+    fullName: val('piiFullName'),
+    address:  val('piiAddress'),
+    phone:    val('piiPhone'),
+    email:    val('piiEmail'),
+  };
+}
+
 // ── Taxonomy (top-level policy area names) ──
 // Used by the manual-picker fallback when AI extraction is unavailable.
 async function fetchTaxonomy() {
@@ -205,6 +234,7 @@ async function draftLetter(payload) {
 // Clear the profile from both the local cache and the server store.
 async function resetProfile() {
   localStorage.removeItem(PROFILE_KEY);
+  clearPII();
   try {
     await fetch(`${API_BASE}/profile`, { method: 'DELETE' });
   } catch (err) {
