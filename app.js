@@ -7,7 +7,7 @@
 //  which proxies to Congress.gov with the key
 // =============================================
 
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = '/api';
 
 async function fetchMembers(stateName) {
   const response = await fetch(`${API_BASE}/members?state=${encodeURIComponent(stateName)}`);
