@@ -92,42 +92,22 @@ async function fetchBillActions(type, number) {
 }
 
 // ── Profile storage ──
-// The server's data/profile.json is the source of truth; localStorage is a
-// cache so pages can paint before the server responds.
+// Profile lives entirely in the browser — localStorage is the only store,
+// there is no server-side copy.
 const PROFILE_KEY = 'whip_profile';
 
-async function saveProfile(profile) {
+function saveProfile(profile) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  try {
-    await fetch(`${API_BASE}/profile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(profile),
-    });
-  } catch (err) {
-    console.warn('Could not persist profile to server:', err.message);
-  }
 }
 
-// Synchronous read from the local cache, for first paint.
 function loadProfile() {
   try {
     return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {};
   } catch { return {}; }
 }
 
-// Authoritative read from the server, falling back to the local cache.
+// Kept as an async function so existing callers (`await fetchProfile()`) don't change.
 async function fetchProfile() {
-  try {
-    const response = await fetch(`${API_BASE}/profile`);
-    if (response.ok) {
-      const profile = await response.json();
-      if (profile && Object.keys(profile).length) {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        return profile;
-      }
-    }
-  } catch { /* fall through to cache */ }
   return loadProfile();
 }
 
@@ -186,14 +166,9 @@ async function summarizeBill(text, policyArea, position = 'for') {
   return response.json();
 }
 
-// Clear the profile from both the local cache and the server store.
+// Clear the profile from localStorage.
 async function resetProfile() {
   localStorage.removeItem(PROFILE_KEY);
-  try {
-    await fetch(`${API_BASE}/profile`, { method: 'DELETE' });
-  } catch (err) {
-    console.warn('Could not delete server profile:', err.message);
-  }
 }
 
 // Click the "Whip" logo five times to reset the profile and re-onboard. A normal

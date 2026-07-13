@@ -1,0 +1,24 @@
+[Unit]
+Description=Whip Node web server (Express, 127.0.0.1 only)
+After=network.target whip-extractor.service
+Wants=whip-extractor.service
+
+[Service]
+Type=simple
+User={{SERVICE_USER}}
+Group={{SERVICE_USER}}
+WorkingDirectory={{APP_DIR}}
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening — nginx is the only thing that talks to this port (see
+# deploy/nginx-whip.conf); this unit itself binds 127.0.0.1 (server.js HOST
+# default), so it's unreachable even if the security group is misconfigured.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

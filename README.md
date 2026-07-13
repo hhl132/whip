@@ -40,9 +40,13 @@ npm run dev                                     # web server, :3000
 
 ## Notes
 
-- The user profile is saved server-side to `data/profile.json` (gitignored). Single-user demo store — no database.
+- The user profile (age, ZIP, race, gender, interests) lives only in the browser's `localStorage` — there's no server-side profile store or database, and nothing profile-related is sent anywhere except the one-off `/api/extract` call used to detect interests from free text.
 - Onboarding (`index.html`) collects a **ZIP code** and a free-text description, and runs the extractor on the description. Once a profile exists, the page opens read-only with an **Edit** button.
 - **Reps by ZIP:** the dashboard turns the user's ZIP into their two senators (by state) and their one House rep (by district) via `GET /api/members/by-zip?zip=`. The ZIP→district crosswalk and the portrait index are committed as static artifacts under `reference/` — no extra keys needed. See [`reference/README.md`](reference/README.md) for column formats and provenance. Photos come from Congress.gov, falling back to [voteview/member_photos](https://github.com/voteview/member_photos).
 - **Upcoming bills are placeholder data (demo only).** The dashboard's "Upcoming Bills" come from a hardcoded `MOCK_BILLS` array in `dashboard.html` — the bill IDs, titles, summaries, and dates are all invented (dated in the near future so they read as upcoming). Any overlap with a real bill number is coincidental. Everything *around* the bills is real: reps are live from Congress.gov, and each mock bill is genuinely run through the extractor's `/classify` and `/summarize` (real model calls) and matched against the user's interests. To go live, swap `MOCK_BILLS` for `fetchFloorBills()` (`app.js`), which calls `GET /api/bills/floor` — bills already at the Calendars/Floor stage — then feed those through the same classify → sub-issue filter → summarize flow the dashboard already uses.
 - **Vote predictions are a stand-in.** The "who will vote against your interest" banner is driven by `buildPredictions()` in `dashboard.html`, a deterministic dummy keyed to the real reps. Its shape — `{ bill, legislator, position }` — is the contract for the real per-representative prediction model; swap that one function and nothing downstream changes.
-- **Reset easter egg:** click the "Whip" logo 5× to wipe the saved profile (server + browser cache) and return to onboarding — handy for testing different policy-area extractions. Bill classifications are cached separately in `localStorage` and are *not* cleared by the reset.
+- **Reset easter egg:** click the "Whip" logo 5× to wipe the saved profile from `localStorage` and return to onboarding — handy for testing different policy-area extractions. Bill classifications are cached separately in `localStorage` and are *not* cleared by the reset.
+
+## Deployment
+
+See [`deploy/DEPLOY.md`](deploy/DEPLOY.md) for the full EC2 walkthrough (instance + security group, bootstrap script, systemd services, nginx, HTTPS).

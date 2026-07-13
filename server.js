@@ -15,6 +15,9 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Loopback by default — in production nginx reverse-proxies :80/:443 to this
+// port (see deploy/), so the Node process itself never needs to face the internet.
+const HOST = process.env.HOST || '127.0.0.1';
 const CONGRESS_API_KEY   = process.env.CONGRESS_API_KEY;
 const CONGRESS_BASE      = 'https://api.congress.gov/v3';
 const CURRENT_CONGRESS   = 119;
@@ -25,9 +28,6 @@ const GOVTRACK_BASE = 'https://www.govtrack.us/api/v2';
 const EXTRACTOR_URL = process.env.EXTRACTOR_URL || 'http://127.0.0.1:8000';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// On-disk profile store. Single-user demo — one JSON file, no database.
-const PROFILE_PATH = path.join(__dirname, 'data', 'profile.json');
 
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -685,46 +685,6 @@ app.post('/api/predict', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────
-//  ROUTE 7: GET/POST/DELETE /api/profile
-//  Persist the user's profile to a JSON file on disk (demo store).
-// ─────────────────────────────────────────────
-app.get('/api/profile', async (req, res) => {
-  try {
-    const raw = await fs.readFile(PROFILE_PATH, 'utf8');
-    res.json(JSON.parse(raw));
-  } catch (err) {
-    if (err.code === 'ENOENT') return res.json({}); // no profile saved yet
-    console.error('/api/profile read error:', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/profile', async (req, res) => {
-  try {
-    const profile = req.body || {};
-    await fs.mkdir(path.dirname(PROFILE_PATH), { recursive: true });
-    await fs.writeFile(PROFILE_PATH, JSON.stringify(profile, null, 2));
-    res.json({ ok: true, profile });
-  } catch (err) {
-    console.error('/api/profile write error:', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Wipe the saved profile (backs the dashboard's "reset" easter egg, so a fresh
-// description can be onboarded to test a different policy-area extraction).
-app.delete('/api/profile', async (req, res) => {
-  try {
-    await fs.unlink(PROFILE_PATH);
-    res.json({ ok: true });
-  } catch (err) {
-    if (err.code === 'ENOENT') return res.json({ ok: true }); // already gone
-    console.error('/api/profile delete error:', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // ── Shape bill objects for the frontend ──
 function shapeBills(bills) {
   return (bills || []).map(bill => ({
@@ -747,7 +707,7 @@ function shapeBills(bills) {
 //    and ensureCache() on each route handles the rare cold-start race. ──
 loadReferenceData().then(() => {
   loadLegislatorCache(); // fire-and-forget
-  app.listen(PORT, () => {
+  app.listen(PORT, HOST, () => {
     console.log(`
   ┌─────────────────────────────────────┐
   │   Whip server running               │
