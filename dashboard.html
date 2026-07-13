@@ -396,6 +396,7 @@ async function fetchPredictions(bills, legislators) {
             bioguideId: m.bioguideId,
             icpsr:      m.icpsr ? String(m.icpsr) : null,
             party:      m.party,
+            state:      m.state || null,
           })),
         }),
       });

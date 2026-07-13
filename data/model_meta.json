@@ -5,9 +5,8 @@
       "policy_area",
       "final_version",
       "member_party",
-      "sponsor_party",
-      "member_gender",
-      "sponsor_gender"
+      "member_region",
+      "sponsor_party"
     ],
     "numeric": [
       "word_count",
@@ -25,14 +24,13 @@
   "fallbacks": {
     "final_version": "unknown",
     "sponsor_age": 68.0,
-    "sponsor_gender": "M",
     "nom_dim1": 0.0,
     "nom_dim2": 0.0,
     "member_age": 68.0,
     "policy_area": "Mixed",
     "sponsor_party": "R",
     "member_party": "D",
-    "member_gender": "M",
+    "member_region": "S",
     "word_count": 172.0
   }
 }
