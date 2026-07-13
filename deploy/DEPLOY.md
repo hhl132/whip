@@ -67,6 +67,23 @@ scp -i /path/to/key.pem data/best_model.joblib ubuntu@<instance-public-ip>:/opt/
 never touches the server at all — it lives entirely in each visitor's
 browser `localStorage`, so there's nothing to provision or back up for it.
 
+**Set a demo passcode before this instance is reachable from the internet.**
+Without it, anyone who finds the URL can trigger `/api/extract`,
+`/api/classify`, and `/api/summarize` — all three spend your
+`ANTHROPIC_API_KEY`. In `.env`, set:
+
+```bash
+DEMO_PASSCODE=pick-something-only-you-share
+DEMO_COOKIE_SECRET=$(openssl rand -hex 32)
+```
+
+With both set, every route — the app pages and all `/api/*` routes — is
+gated behind a passcode page (`gate.html`) until the visitor enters it once;
+a signed cookie then remembers them for 30 days. Leaving either blank turns
+the gate off (that's the local-dev default — don't leave it off in
+production). Also set a spend limit on the Anthropic key itself
+(console.anthropic.com → workspace budget) as a backstop.
+
 ## 4. Run the bootstrap script
 
 Back on the instance:
@@ -87,12 +104,12 @@ Check it came up clean:
 
 ```bash
 sudo systemctl status whip-web whip-extractor nginx
-curl -s http://127.0.0.1:3000/api/ai-available   # should return {"available":true,...}
-curl -s http://localhost/                        # through nginx
+curl -s http://localhost/          # through nginx — 302 to /gate.html if DEMO_PASSCODE is set
 ```
 
-Visit `http://<instance-public-ip>/` in a browser — you should see the Whip
-onboarding page.
+Visit `http://<instance-public-ip>/` in a browser — if you set a passcode
+you should land on the "This is a private demo" page; enter it and you
+should reach the Whip onboarding page.
 
 Logs, if something's off:
 

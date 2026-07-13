@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whip — Private Demo</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:       #1156A0;
+    --navy-dark:  #0c3d72;
+    --coral:      #E85D50;
+    --coral-dark: #c94438;
+    --off-white:  #F5F7FA;
+    --gray-300:   #C4CDD8;
+    --gray-500:   #7A8A9A;
+    --text:       #1C2B3A;
+    --font-serif: 'Libre Baskerville', Georgia, serif;
+    --font-sans:  'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, var(--navy-dark), var(--navy) 60%);
+    font-family: var(--font-sans);
+    color: var(--text);
+  }
+  .card {
+    width: 100%;
+    max-width: 380px;
+    margin: 24px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 40px 32px;
+    box-shadow: 0 20px 60px rgba(12, 61, 114, 0.35);
+    text-align: center;
+  }
+  .logo {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    color: var(--navy);
+    margin: 0 0 4px;
+  }
+  .tagline {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--gray-500);
+    margin: 0 0 28px;
+  }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    margin: 0 0 8px;
+  }
+  p.sub {
+    font-size: 14px;
+    color: var(--gray-500);
+    margin: 0 0 24px;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: var(--font-sans);
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  input[type="password"]:focus { border-color: var(--navy); }
+  input.error { border-color: var(--coral-dark); }
+  button {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    color: #fff;
+    background: var(--coral);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover { background: var(--coral-dark); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .msg {
+    min-height: 18px;
+    font-size: 13px;
+    color: var(--coral-dark);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <form class="card" id="gateForm" autocomplete="off">
+    <p class="logo">Whip</p>
+    <p class="tagline">MOVE THE VOTE</p>
+    <h1>This is a private demo</h1>
+    <p class="sub">Enter the passcode to continue.</p>
+    <input type="password" id="passcode" placeholder="Passcode" autofocus required>
+    <button type="submit" id="submitBtn">Enter</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <script>
+    const form = document.getElementById('gateForm');
+    const input = document.getElementById('passcode');
+    const msg = document.getElementById('msg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      msg.textContent = '';
+      input.classList.remove('error');
+      try {
+        const response = await fetch('/api/gate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: input.value }),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          msg.textContent = body.error || 'Incorrect passcode.';
+          input.classList.add('error');
+          input.select();
+          return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        window.location.href = params.get('next') || '/';
+      } catch {
+        msg.textContent = 'Something went wrong — try again.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

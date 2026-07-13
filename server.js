@@ -9,11 +9,13 @@ import fetch from 'node-fetch';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs/promises';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1); // behind nginx — needed so req.secure reflects X-Forwarded-Proto
 const PORT = process.env.PORT || 3000;
 // Loopback by default — in production nginx reverse-proxies :80/:443 to this
 // port (see deploy/), so the Node process itself never needs to face the internet.
@@ -29,7 +31,80 @@ const EXTRACTOR_URL = process.env.EXTRACTOR_URL || 'http://127.0.0.1:8000';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// ─────────────────────────────────────────────
+//  DEMO PASSCODE GATE
+//  Set DEMO_PASSCODE + DEMO_COOKIE_SECRET in .env to require a shared
+//  passcode before ANYTHING else on this site is reachable — including the
+//  AI-backed /api/extract, /api/classify, /api/summarize routes, which are
+//  what actually spend your Anthropic key. Leave both unset for local dev;
+//  the gate is a no-op when either is missing.
+// ─────────────────────────────────────────────
+const DEMO_PASSCODE = process.env.DEMO_PASSCODE || '';
+const GATE_SECRET   = process.env.DEMO_COOKIE_SECRET || '';
+const GATE_ENABLED  = Boolean(DEMO_PASSCODE && GATE_SECRET);
+const GATE_COOKIE   = 'whip_gate';
+const GATE_TTL_MS   = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+function timingSafeEqualStr(a, b) {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
+function signGateToken(expiresAt) {
+  const sig = crypto.createHmac('sha256', GATE_SECRET).update(String(expiresAt)).digest('hex');
+  return `${expiresAt}.${sig}`;
+}
+
+function verifyGateToken(token) {
+  if (!token) return false;
+  const [expiresAtStr, sig] = token.split('.');
+  const expiresAt = Number(expiresAtStr);
+  if (!expiresAt || !sig || Date.now() > expiresAt) return false;
+  const expected = crypto.createHmac('sha256', GATE_SECRET).update(String(expiresAt)).digest('hex');
+  return timingSafeEqualStr(sig, expected);
+}
+
+function readCookie(req, name) {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  const found = header.split(';').map(part => part.trim()).find(part => part.startsWith(`${name}=`));
+  return found ? decodeURIComponent(found.slice(name.length + 1)) : null;
+}
+
 app.use(express.json());
+
+// Runs before the static file server and every route below, so a visitor
+// without a valid passcode cookie can't reach index.html, dashboard.html,
+// app.js, or any /api/* route — only /gate.html and POST /api/gate stay open.
+app.use((req, res, next) => {
+  if (!GATE_ENABLED) return next();
+  if (req.path === '/gate.html' || req.path === '/api/gate') return next();
+  if (verifyGateToken(readCookie(req, GATE_COOKIE))) return next();
+
+  if (req.path.startsWith('/api/')) {
+    return res.status(401).json({ error: 'Passcode required' });
+  }
+  const nextParam = req.path === '/' ? '' : `?next=${encodeURIComponent(req.path)}`;
+  res.redirect(`/gate.html${nextParam}`);
+});
+
+app.post('/api/gate', (req, res) => {
+  if (!GATE_ENABLED) return res.json({ ok: true });
+  const passcode = (req.body && req.body.passcode) || '';
+  if (!timingSafeEqualStr(passcode, DEMO_PASSCODE)) {
+    return res.status(401).json({ error: 'Incorrect passcode' });
+  }
+  const expiresAt = Date.now() + GATE_TTL_MS;
+  const token = signGateToken(expiresAt);
+  const secure = req.secure ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `${GATE_COOKIE}=${encodeURIComponent(token)}; Max-Age=${Math.floor(GATE_TTL_MS / 1000)}; Path=/; HttpOnly; SameSite=Lax${secure}`
+  );
+  res.json({ ok: true });
+});
+
 app.use(express.static(__dirname));
 
 // ── State name → 2-letter code map ──
@@ -716,6 +791,9 @@ loadReferenceData().then(() => {
     `);
     if (!CONGRESS_API_KEY) {
       console.warn('  ⚠️  CONGRESS_API_KEY not set in .env — API calls will fail');
+    }
+    if (!GATE_ENABLED) {
+      console.warn('  ⚠️  DEMO_PASSCODE / DEMO_COOKIE_SECRET not set — site is open to anyone. Fine for local dev; set both before hosting this publicly.');
     }
   });
 });
