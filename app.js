@@ -15,7 +15,7 @@ async function fetchMembers(stateName) {
   return response.json();
 }
 
-// Resolve a ZIP to the user's two senators and their House rep.
+// Resolve a ZIP to the user's two senators.
 // Results are cached in localStorage for 6 hours so repeat visits are instant.
 async function fetchMembersByZip(zip) {
   const cacheKey = `whip_members_${zip}`;
@@ -55,11 +55,9 @@ function repInitials(name) {
   const parts = flipName(name).split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
 }
-function repTitle(member, stateCode) {
+function repTitle(member) {
   const partyTag = partyLetter(member.party);
-  if (member.isSenator) return `U.S. Senator (${partyTag})`;
-  const seat = member.district == null ? `${stateCode} At-Large` : `${stateCode}-${member.district}`;
-  return `U.S. Representative, ${seat} (${partyTag})`;
+  return `U.S. Senator (${partyTag})`;
 }
 // Swap a broken portrait <img> for the initials avatar.
 function repImgFallback(image, initials) {

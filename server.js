@@ -132,7 +132,8 @@ const CODE_TO_STATE = Object.fromEntries(
 // =============================================
 //  BUNDLED REFERENCE DATA (reference/ folder)
 //  Loaded once at startup, fully local:
-//   - zip_district.csv   ZIP → state + House district
+//   - zip_district.csv   ZIP → state (district column is loaded but unused —
+//                         MVP is senators-only, see reference/README.md)
 //   - member_photos.csv  ICPSR → voteview photo path
 //  Static artifacts — see reference/README.md for column formats + provenance.
 // =============================================
@@ -141,7 +142,7 @@ const REFERENCE_DIR = path.join(__dirname, 'reference');
 const VOTEVIEW_PHOTO_BASE =
   'https://raw.githubusercontent.com/voteview/member_photos/master/';
 
-let zipCrosswalk = {};   // { '94704': { state: 'CA', district: 12 } }
+let zipCrosswalk = {};   // { '94704': { state: 'CA', district: 12 } } — district unused
 let photoByIcpsr = {};   // { '021545': 'images/wiki/021545.jpg' }
 
 // Minimal CSV reader for our own well-formed, comma-only reference files.
@@ -299,15 +300,12 @@ function shapeMember(member) {
   const extra = legislatorCache[member.bioguideId] || {};
   const terms = member.terms?.item || [];
   const chamber = terms.length ? terms[terms.length - 1].chamber : '';
-  // Senators (and at-large House reps) have no district number.
-  const district = member.district == null ? null : member.district;
   return {
     name:        member.name,
     state:       member.state,
     party:       member.partyName,
     chamber,
     isSenator:   chamber === 'Senate',
-    district,
     bioguideId:  member.bioguideId,
     icpsr:       extra.icpsr || null,
     // Congress.gov portrait preferred; voteview (by ICPSR) as fallback.
@@ -340,7 +338,7 @@ async function fetchStateMembers(stateCode) {
 
 // ─────────────────────────────────────────────
 //  ROUTE 1a: GET /api/members?state=California
-//  All current members for a state (senators + house).
+//  All current senators for a state.
 // ─────────────────────────────────────────────
 app.get('/api/members', async (req, res) => {
   try {
@@ -350,7 +348,8 @@ app.get('/api/members', async (req, res) => {
     const stateCode = STATE_CODES[state];
     if (!stateCode) return res.status(400).json({ error: `Unknown state: ${state}` });
 
-    const members = await fetchStateMembers(stateCode);
+    const all = await fetchStateMembers(stateCode);
+    const members = all.filter(member => member.isSenator);
     res.json({ state, stateCode, members });
   } catch (err) {
     console.error('/api/members error:', err.message);
@@ -360,8 +359,8 @@ app.get('/api/members', async (req, res) => {
 
 // ─────────────────────────────────────────────
 //  ROUTE 1b: GET /api/members/by-zip?zip=94704
-//  The user's two senators (by state) + their one House rep (by district),
-//  resolved through the bundled ZIP→district crosswalk.
+//  The user's two senators (by state), resolved through the bundled
+//  ZIP→state crosswalk.
 // ─────────────────────────────────────────────
 app.get('/api/members/by-zip', async (req, res) => {
   try {
@@ -373,22 +372,15 @@ app.get('/api/members/by-zip', async (req, res) => {
     const location = zipCrosswalk[zip];
     if (!location) {
       return res.status(404).json({
-        error: `We couldn't match ZIP ${zip} to a congressional district. Try a nearby residential ZIP.`,
+        error: `We couldn't match ZIP ${zip} to a state. Try a nearby residential ZIP.`,
       });
     }
 
     const stateName = CODE_TO_STATE[location.state] || location.state;
     const all = await fetchStateMembers(location.state);
-
     const senators = all.filter(member => member.isSenator);
-    const house = all.filter(member => member.chamber === 'House of Representatives');
-    // At-large states: crosswalk district is 0 and the member has no number.
-    const houseRep = location.district === 0
-      ? (house.find(member => member.district == null) || house[0] || null)
-      : (house.find(member => member.district === location.district) || null);
 
-    const members = [...senators, ...(houseRep ? [houseRep] : [])];
-    res.json({ zip, state: location.state, stateName, district: location.district, senators, houseRep, members });
+    res.json({ zip, state: location.state, stateName, senators, members: senators });
   } catch (err) {
     console.error('/api/members/by-zip error:', err.message);
     res.status(500).json({ error: err.message });

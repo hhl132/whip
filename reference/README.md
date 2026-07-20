@@ -9,9 +9,12 @@ does not live in this repo.
 
 Columns: `zip,state,district`
 
-- `state` — 2-letter USPS code (drives the two senators).
+- `state` — 2-letter USPS code (drives the two senators). This is the only
+  column the app reads.
 - `district` — 119th-Congress House district number; `0` means at-large or a
-  non-voting delegate seat.
+  non-voting delegate seat. Loaded but currently unused — this is a
+  senators-only MVP, so House district resolution is dormant rather than
+  removed from the file.
 
 A ZIP can straddle more than one district; each ZIP is assigned the single
 district its **area centroid** falls in (the "primary" one) — an MVP
