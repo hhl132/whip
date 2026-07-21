@@ -727,6 +727,36 @@ app.post('/api/summarize', async (req, res) => {
 });
 
 // ─────────────────────────────────────────────
+//  ROUTE: POST /api/draft
+//  Proxies to the Python /draft endpoint, which writes an AI constituent
+//  letter. PII is never sent here — the browser fills placeholders locally.
+// ─────────────────────────────────────────────
+app.post('/api/draft', async (req, res) => {
+  try {
+    const { billText } = req.body || {};
+    if (!billText || !String(billText).trim()) {
+      return res.status(400).json({ error: 'billText is required' });
+    }
+    const response = await fetch(`${EXTRACTOR_URL}/draft`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      return res.status(response.status).json(err);
+    }
+    res.json(await response.json());
+  } catch (err) {
+    console.error('/api/draft error:', err.message);
+    res.status(502).json({
+      error: 'Could not reach the drafting service. Is it running on port 8000?',
+      detail: err.message,
+    });
+  }
+});
+
+// ─────────────────────────────────────────────
 //  ROUTE: POST /api/predict
 //  Proxies to the Python prediction service.
 //  Returns { predictions: [{bioguideId, vote, probability}] }

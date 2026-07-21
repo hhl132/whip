@@ -109,6 +109,36 @@ async function fetchProfile() {
   return loadProfile();
 }
 
+// ── Contact details (PII) — browser-only ──
+// Stored ONLY in localStorage, never sent to the server or the LLM. The draft
+// flow substitutes these into the [Your Name]/[Your Address]/[Your Phone / Email]
+// placeholders client-side.
+const PII_KEY = 'whip_pii';
+
+function savePII(pii) {
+  try { localStorage.setItem(PII_KEY, JSON.stringify(pii || {})); } catch { /* quota */ }
+}
+
+function loadPII() {
+  try { return JSON.parse(localStorage.getItem(PII_KEY)) || {}; } catch { return {}; }
+}
+
+function clearPII() {
+  localStorage.removeItem(PII_KEY);
+}
+
+// Read the contact-detail inputs (on the profile page) into a PII object.
+function collectPII() {
+  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  return {
+    firstName: val('piiFirstName'),
+    lastName:  val('piiLastName'),
+    address:   val('piiAddress'),
+    phone:     val('piiPhone'),
+    email:     val('piiEmail'),
+  };
+}
+
 // ── Taxonomy (top-level policy area names) ──
 // Used by the manual-picker fallback when AI extraction is unavailable.
 async function fetchTaxonomy() {
@@ -164,9 +194,26 @@ async function summarizeBill(text, policyArea, position = 'for') {
   return response.json();
 }
 
+// ── Draft generation ──
+// Returns { subject, body } for the given bill/rep/stance/tone context.
+// PII placeholders in `body` are filled in by the caller, in the browser.
+async function draftLetter(payload) {
+  const response = await fetch(`${API_BASE}/draft`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Draft failed: ${response.status}`);
+  }
+  return response.json();
+}
+
 // Clear the profile from localStorage.
 async function resetProfile() {
   localStorage.removeItem(PROFILE_KEY);
+  clearPII();
 }
 
 // Click the "Whip" logo five times to reset the profile and re-onboard. A normal

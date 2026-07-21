@@ -302,12 +302,34 @@
       </select>
     </div>
 
+    <div class="msg-toolbar" style="margin-bottom:0.5rem">
+      <label for="stanceSelect">Your position:</label>
+      <select id="stanceSelect" onchange="onStanceChange()" style="width:auto;margin-left:0.75rem">
+        <option value="support">Support</option>
+        <option value="oppose">Oppose</option>
+        <option value="undecided">Undecided</option>
+      </select>
+    </div>
+
+    <div class="msg-toolbar" style="margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem">
+      <label for="toneInput">Tone:</label>
+      <input type="text" id="toneInput" oninput="onToneInput()"
+             style="flex:1;min-width:200px;max-width:300px;margin-left:0.75rem;padding:0.4rem 0.6rem;border:1.5px solid var(--gray-300);border-radius:8px;font:inherit">
+      <button type="button" class="btn btn-outline btn-sm" onclick="applyTonePreset('Formal and respectful')">Formal</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="applyTonePreset('Passionate and personal')">Passionate</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="applyTonePreset('Brief and concise')">Concise</button>
+    </div>
+
+    <p id="draftPredictionNote" style="display:none;font-size:0.85rem;color:var(--gray-600);margin:0 0 0.5rem"></p>
+    <p id="draftSubject" style="display:none;font-size:0.85rem;color:var(--gray-600);margin:0 0 0.5rem"></p>
+
     <div class="draft-box">
       <textarea id="draftMessage" placeholder="Your draft message will appear here once you select a topic above…"></textarea>
     </div>
 
     <div class="btn-group">
-      <button class="btn btn-primary" onclick="copyDraft()">📋 Copy to Clipboard</button>
+      <button class="btn btn-primary" id="aiDraftBtn" onclick="generateAiDraft()">✨ Generate AI draft</button>
+      <button class="btn btn-outline" onclick="copyDraft()">📋 Copy to Clipboard</button>
       <button class="btn btn-coral" id="emailBtn" onclick="openContactForm()">📝 Open Contact Form</button>
     </div>
   </div>
@@ -399,9 +421,11 @@ async function fetchPredictions(bills, legislators) {
       const data = await resp.json();
       for (const pred of (data.predictions || [])) {
         rows.push({
-          bill:       bill.id,
-          legislator: pred.bioguideId,
-          position:   pred.vote === 'yea' ? 'for' : 'against',
+          bill:        bill.id,
+          legislator:  pred.bioguideId,
+          position:    pred.vote === 'yea' ? 'for' : 'against',
+          vote:        pred.vote,
+          probability: pred.probability,
         });
       }
     } catch {
@@ -482,6 +506,10 @@ let billsToShow = MOCK_BILLS;
     topicSelect.innerHTML += `<option value="${bill.id}">${bill.id} — ${bill.title}</option>`;
   });
 
+  // Seed the stance-aware default tone and render an initial template draft.
+  applyStanceDefault();
+  regenerateDraft();
+
   // Step 3 — AI enrichment runs in the background; errors are swallowed so
   // the page stays fully functional without an API key.
   (async () => {
@@ -509,6 +537,7 @@ let billsToShow = MOCK_BILLS;
       billsToShow.forEach(bill => {
         topicSelect.innerHTML += `<option value="${bill.id}">${bill.id} — ${bill.title}</option>`;
       });
+      updatePredictionNote();
     } catch (err) {
       // AI services unavailable — the page is already showing reps and bills
       // with fallback data, so there's nothing to do here.
@@ -861,23 +890,86 @@ function selectedRep() {
   return reps[index] || reps[0] || null;
 }
 
-function regenerateDraft() {
+// Default tone seeded from the chosen stance; auto-updates only until the user
+// touches the tone field (typing or a preset chip sets toneUserEdited).
+const STANCE_TONE_DEFAULTS = {
+  support:   'Appreciative and encouraging',
+  oppose:    'Firm and respectful',
+  undecided: 'Curious and open',
+};
+let toneUserEdited = false;
+
+function currentStance() {
+  return document.getElementById('stanceSelect').value;
+}
+
+function applyStanceDefault() {
+  if (toneUserEdited) return;
+  document.getElementById('toneInput').value = STANCE_TONE_DEFAULTS[currentStance()] || '';
+}
+
+function onStanceChange() { applyStanceDefault(); regenerateDraft(); }
+function onToneInput()    { toneUserEdited = true; regenerateDraft(); }
+function applyTonePreset(value) {
+  toneUserEdited = true;
+  document.getElementById('toneInput').value = value;
+  regenerateDraft();
+}
+
+// The selected rep's predicted-vote row for a bill, or null.
+function repPredictionForBill(billId, bioguideId) {
+  return predictions.find(p => p.bill === billId && p.legislator === bioguideId) || null;
+}
+
+function updatePredictionNote() {
+  const note = document.getElementById('draftPredictionNote');
+  const rep  = selectedRep();
+  const billId = document.getElementById('topicSelect').value;
+  const pred = rep ? repPredictionForBill(billId, rep.bioguideId) : null;
+  if (!pred) { note.style.display = 'none'; return; }
+  const label = pred.vote === 'yea' ? 'Yea' : 'Nay';
+  const pct   = Math.round((pred.probability || 0) * 100);
+  note.textContent = `Tailored to your rep's predicted vote: likely ${label} (${pct}%)`;
+  note.style.display = 'block';
+}
+
+// Fill the [Your Name]/[Your Address]/[Your Phone / Email] placeholders from the
+// browser-only PII store. Unfilled fields keep their placeholder.
+function substitutePII(text) {
+  const pii = loadPII();
+  const phoneEmail = [pii.phone, pii.email].filter(Boolean).join(' / ');
+  return text
+    .replaceAll('[Your Name]', [pii.firstName, pii.lastName].filter(Boolean).join(' ') || '[Your Name]')
+    .replaceAll('[Your Address]', pii.address || '[Your Address]')
+    .replaceAll('[Your Phone / Email]', phoneEmail || '[Your Phone / Email]');
+}
+
+function showSubject(subject) {
+  const el = document.getElementById('draftSubject');
+  if (!subject) { el.style.display = 'none'; return; }
+  el.textContent = `Suggested subject: ${subject}`;
+  el.style.display = 'block';
+}
+function clearSubject() { document.getElementById('draftSubject').style.display = 'none'; }
+
+// Build the static fallback letter (no AI). Stance picks the ask verb.
+function buildTemplateDraft() {
   const billId = document.getElementById('topicSelect').value;
   const bill = MOCK_BILLS.find(candidate => candidate.id === billId) || billsToShow[0];
   const rep  = selectedRep();
-  if (!bill || !rep) return;
-
-  const honorific = 'Senator';
+  if (!bill || !rep) return '';
+  const honorific = rep.isSenator ? 'Senator' : 'Representative';
   const lastName  = (rep.name.split(',')[0] || rep.name).trim();  // inverted "Last, First"
   const stateClause = state ? `, a constituent from ${state},` : '';
-  document.getElementById('draftMessage').value =
-`Dear ${honorific} ${lastName},
+  const stance = currentStance();
+  const ask = stance === 'support' ? 'support' : stance === 'oppose' ? 'oppose' : 'carefully consider';
+  return `Dear ${honorific} ${lastName},
 
 My name is [Your Name]${stateClause} and I am writing to share my view on ${bill.id} — ${bill.title}.
 
 ${bill.summary}
 
-As someone who cares deeply about ${(bill.subissue || bill.policyArea || '').toLowerCase()}, I urge you to [support / oppose] this bill. [Add your personal reason here.]
+As someone who cares deeply about ${(bill.subissue || bill.policyArea || '').toLowerCase()}, I urge you to ${ask} this bill. [Add your personal reason here.]
 
 Thank you for your service and for representing our community in Washington. I look forward to your response.
 
@@ -885,6 +977,59 @@ Respectfully,
 [Your Name]
 [Your Address]
 [Your Phone / Email]`;
+}
+
+// Render the template draft (with PII filled) and refresh the prediction note.
+function regenerateDraft() {
+  const text = buildTemplateDraft();
+  if (text) document.getElementById('draftMessage').value = substitutePII(text);
+  updatePredictionNote();
+  clearSubject();
+}
+
+// Upgrade the template draft to a personalized AI letter. On any failure,
+// fall back to the (PII-filled) template so the feature never hard-fails.
+const AI_DRAFT_LABEL = '✨ Generate AI draft';
+
+async function generateAiDraft() {
+  const btn  = document.getElementById('aiDraftBtn');
+  const rep  = selectedRep();
+  const billId = document.getElementById('topicSelect').value;
+  const bill = MOCK_BILLS.find(b => b.id === billId) || billsToShow[0];
+  if (!rep || !bill) { showToast('Pick a recipient and a topic first.'); return; }
+
+  const pred = repPredictionForBill(bill.id, rep.bioguideId);
+  const interests = (profile.interests || [])
+    .map(i => i.subissue ? `${i.policyArea} — ${i.subissue}` : i.policyArea)
+    .filter(Boolean);
+
+  btn.disabled = true;
+  btn.textContent = 'Drafting…';
+  try {
+    const result = await draftLetter({
+      billId:   bill.id,
+      billTitle: bill.title,
+      billText: billText(bill),
+      repName:  rep.name,
+      repTitle: rep.isSenator ? 'Senator' : 'Representative',
+      state,
+      stance:   currentStance(),
+      tone:     document.getElementById('toneInput').value,
+      interests,
+      predictedVote: pred ? { label: pred.vote, probability: pred.probability } : null,
+    });
+    document.getElementById('draftMessage').value = substitutePII(result.body);
+    showSubject(result.subject);
+    showToast('✨ AI draft ready — edit freely.');
+  } catch (err) {
+    console.warn('AI draft failed, using template:', err.message);
+    const text = buildTemplateDraft();
+    if (text) document.getElementById('draftMessage').value = substitutePII(text);
+    showToast('AI drafting unavailable — used a basic template.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = AI_DRAFT_LABEL;
+  }
 }
 
 function copyDraft() {

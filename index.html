@@ -337,6 +337,25 @@
         <label class="radio-option"><input type="radio" name="gender" value="Prefer not to say"> Prefer not to say</label>
       </div>
     </div>
+
+    <div class="form-group mt-2">
+      <label>Contact details for letters
+        <span style="font-weight:400;color:var(--gray-500);font-size:0.8rem">— optional</span>
+      </label>
+      <p class="field-hint" style="margin-top:0">
+        🔒 Stored only on this device — never sent to our servers. Used to fill in your
+        name and address when you draft a message to your rep.
+      </p>
+      <div class="identity-grid" style="margin-top:0.6rem">
+        <input type="text" id="piiFirstName" placeholder="First name" autocomplete="given-name">
+        <input type="text" id="piiLastName"  placeholder="Last name"  autocomplete="family-name">
+      </div>
+      <div class="identity-grid" style="margin-top:0.6rem">
+        <input type="tel"  id="piiPhone"     placeholder="Phone"      autocomplete="tel">
+        <input type="email" id="piiEmail"    placeholder="Email"      autocomplete="email">
+      </div>
+      <input type="text"  id="piiAddress" placeholder="Mailing address" autocomplete="street-address" style="margin-top:0.6rem">
+    </div>
   </div>
 
   <!-- Interests (free-form) -->
@@ -514,6 +533,13 @@
     // An empty array means extraction failed before — force a re-attempt on next save.
     analyzedText = (profile.interests?.length > 0) ? (profile.aboutMe || '') : null;
     renderInterestsEditor();
+    // PII comes from localStorage only — it is never part of the server profile.
+    const pii = loadPII();
+    document.getElementById('piiFirstName').value = pii.firstName || '';
+    document.getElementById('piiLastName').value  = pii.lastName  || '';
+    document.getElementById('piiPhone').value     = pii.phone     || '';
+    document.getElementById('piiAddress').value   = pii.address   || '';
+    document.getElementById('piiEmail').value     = pii.email     || '';
   }
 
   // Removable list of detected issues, shown only when there are some.
@@ -659,6 +685,9 @@
       return;
     }
 
+    // Persist contact details locally (never sent to the server).
+    savePII(collectPII());
+
     btn.disabled = true;
     try {
       const profile = {
@@ -695,6 +724,9 @@
       document.getElementById('zip').focus();
       return;
     }
+
+    // Persist contact details locally (never sent to the server).
+    savePII(collectPII());
 
     btn.disabled = true;
     try {
