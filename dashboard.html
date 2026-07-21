@@ -210,11 +210,6 @@
     </div>
     <div class="summary-divider"></div>
     <div class="summary-stat">
-      <div class="val">1</div>
-      <div class="lbl">House Rep</div>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-stat">
       <div class="val" id="statAreas">—</div>
       <div class="lbl">Policy Areas</div>
     </div>
@@ -226,7 +221,7 @@
     <div class="card-header">
       <div class="card-icon">🏛️</div>
       <div>
-        <h2>Your Representatives</h2>
+        <h2>Your Senators</h2>
         <p>Based on your ZIP code</p>
       </div>
     </div>
@@ -234,7 +229,7 @@
       <div class="empty-state">
         <div class="emoji">📍</div>
         <h3>No ZIP code yet</h3>
-        <p>Add your ZIP code to your profile to see your senators and House rep.</p>
+        <p>Add your ZIP code to your profile to see your senators.</p>
         <a href="index.html" class="btn btn-primary mt-2">Update Profile</a>
       </div>
     </div>
@@ -246,7 +241,7 @@
       <div class="card-icon">📋</div>
       <div>
         <h2>Legislative Activity</h2>
-        <p>Upcoming votes & your representatives' past votes</p>
+        <p>Upcoming votes & your senators' past votes</p>
       </div>
     </div>
 
@@ -265,7 +260,7 @@
       <div class="msg-toolbar" style="margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
         <label style="white-space:nowrap;font-size:0.85rem;font-weight:600;color:var(--navy)">Filter by:</label>
         <select id="historyRepSelect" onchange="resetVotePage(); renderVoteHistory()" style="width:auto;flex:1;min-width:140px;max-width:260px">
-          <option value="">All representatives</option>
+          <option value="">All senators</option>
         </select>
         <select id="historyTypeSelect" onchange="resetVotePage(); renderVoteHistory()" style="width:auto;flex:1;min-width:140px;max-width:220px">
           <option value="">All vote types</option>
@@ -288,7 +283,7 @@
     <div class="card-header">
       <div class="card-icon">✉️</div>
       <div>
-        <h2>Draft a Message to Your Rep</h2>
+        <h2>Draft a Message to Your Senator</h2>
         <p>We've drafted something based on your interests — edit freely</p>
       </div>
     </div>
@@ -418,6 +413,7 @@ async function fetchPredictions(bills, legislators) {
             bioguideId: m.bioguideId,
             icpsr:      m.icpsr ? String(m.icpsr) : null,
             party:      m.party,
+            state:      m.state || null,
           })),
         }),
       });
@@ -458,8 +454,7 @@ function moveVotePage(delta) {
 let profile = {};
 let state = '';        // state name, used in the draft greeting
 let stateCode = '';    // 2-letter code, used in rep titles
-let district = null;   // House district (0 = at-large)
-let reps = [];         // real senators + House rep from the API, in order
+let reps = [];         // real senators from the API, in order
 let areas = [];
 let hasProfile = false; // true once a completed profile with policy areas loads
 let billsToShow = MOCK_BILLS;
@@ -660,7 +655,7 @@ function billCardHtml(bill) {
         <div class="vote-alert-body">
           <span class="vote-alert-icon">⚠️</span>
           <div>
-            <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — but <strong>${against.length} of your representatives</strong> ${against.length === 1 ? 'is' : 'are'} expected to vote against you:</div>
+            <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — but <strong>${against.length} of your senators</strong> ${against.length === 1 ? 'is' : 'are'} expected to vote against you:</div>
             <div class="vote-alert-chips">${againstChips}</div>
             <div class="vote-alert-cta">This is where your voice can move the vote. <a class="vote-alert-contact-link" href="#rep-${firstBioguide}" onclick="scrollToRep('${firstBioguide}',event)">Contact them →</a></div>
           </div>
@@ -688,7 +683,7 @@ function billCardHtml(bill) {
       bannerParts.push(`<div class="vote-alert vote-alert-with">
         <span class="vote-alert-icon">✓</span>
         <div>
-          <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — and all your representatives are expected to vote with you${allChips ? ':' : '.'}</div>
+          <div class="vote-alert-headline">You <strong>${stanceLabel}</strong> — and all your senators are expected to vote with you${allChips ? ':' : '.'}</div>
           ${allChips ? `<div class="vote-alert-chips">${allChips}</div>` : ''}
         </div>
       </div>`);
@@ -748,15 +743,15 @@ async function loadReps(zip) {
     heroState.textContent = 'No ZIP set';
     document.getElementById('heroGreeting').textContent = 'Your Civic Dashboard';
     document.getElementById('heroSub').textContent =
-      'Add your ZIP code in your profile to see your representatives.';
+      'Add your ZIP code in your profile to see your senators.';
     repList.innerHTML = emptyReps('No ZIP code on file',
-      'Add your ZIP code to your profile to see your senators and House rep.');
+      'Add your ZIP code to your profile to see your senators.');
     repSelect.innerHTML = '<option>—</option>';
     return;
   }
 
   repList.innerHTML =
-    `<div class="empty-state"><div class="emoji">⏳</div><p>Finding your representatives…</p></div>`;
+    `<div class="empty-state"><div class="emoji">⏳</div><p>Finding your senators…</p></div>`;
 
   let data;
   try {
@@ -764,18 +759,17 @@ async function loadReps(zip) {
   } catch (err) {
     heroState.textContent = `ZIP ${zip}`;
     document.getElementById('heroGreeting').textContent = 'Your Civic Dashboard';
-    repList.innerHTML = emptyReps('Couldn’t find your representatives', err.message);
+    repList.innerHTML = emptyReps('Couldn’t find your senators', err.message);
     repSelect.innerHTML = '<option>—</option>';
     return;
   }
 
   state     = data.stateName || '';
   stateCode = data.state || '';
-  district  = data.district;
   reps      = data.members || [];
 
   // Hero
-  heroState.textContent = district === 0 ? `${stateCode} · At-Large` : `${stateCode}-${district}`;
+  heroState.textContent = stateCode;
   document.getElementById('heroGreeting').textContent = `Your voice in Washington, D.C.`;
   document.getElementById('heroSub').textContent =
     `Here's what's happening in Congress that matters to your community.`;
@@ -783,7 +777,7 @@ async function loadReps(zip) {
   // Rep cards
   repList.innerHTML = reps.length
     ? reps.map(repCardHtml).join('')
-    : emptyReps('No representatives found', 'We couldn’t match anyone to this ZIP.');
+    : emptyReps('No senators found', 'We couldn’t match anyone to this ZIP.');
 
   // Draft recipient select (value = index into reps)
   repSelect.innerHTML = reps.map((rep, index) =>
@@ -791,7 +785,7 @@ async function loadReps(zip) {
 
   // Vote history rep filter — populate with real names now that reps are loaded.
   const historyRepSelect = document.getElementById('historyRepSelect');
-  historyRepSelect.innerHTML = '<option value="">All representatives</option>' +
+  historyRepSelect.innerHTML = '<option value="">All senators</option>' +
     reps.map(rep => `<option value="${rep.bioguideId}">${flipName(rep.name)}</option>`).join('');
 }
 
@@ -817,7 +811,7 @@ function repCardHtml(member) {
       ${avatar}
       <div class="rep-info">
         <h3>${flipName(member.name)}</h3>
-        <div class="rep-title">${repTitle(member, stateCode)}</div>
+        <div class="rep-title">${repTitle(member)}</div>
         <div class="rep-contacts">${phone}${site}</div>
       </div>
     </div>`;

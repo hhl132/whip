@@ -372,6 +372,7 @@ class PredictMember(BaseModel):
     bioguideId: str
     icpsr: Optional[str] = None
     party: Optional[str] = None
+    state: Optional[str] = None
 
 
 class PredictionResult(BaseModel):

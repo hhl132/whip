@@ -1,0 +1,22 @@
+[Unit]
+Description=Whip policy-area extractor service (FastAPI, 127.0.0.1 only)
+After=network.target
+
+[Service]
+Type=simple
+User={{SERVICE_USER}}
+Group={{SERVICE_USER}}
+WorkingDirectory={{APP_DIR}}
+ExecStart={{APP_DIR}}/.venv/bin/python extractor_service/server.py
+Restart=on-failure
+RestartSec=5
+
+# Hardening — the process only needs to read its own app dir and talk to
+# api.anthropic.com, never write outside /tmp.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
